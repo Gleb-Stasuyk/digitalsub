@@ -275,6 +275,41 @@ const imgDims = (p) => (p.portrait ? 'width="540" height="1170"' : 'width="960" 
 const NDA = P.modules.find((x) => x.id === 'nda');
 const projPrice = (p) => (typeof p.price === 'number' ? (p.priceFrom ? 'от ' : '') + rub(p.price) : 'Цена по запросу');
 const imgSrc = (f) => `/assets/projects/${f}`;
+
+function solutionHref(id) {
+  const p = (PR.projects || []).find((x) => x.id === id);
+  return p && p.slug ? `/solutions/${esc(p.slug)}` : '/solutions';
+}
+function workCard(ex, { compact = false, service = null } = {}) {
+  const ext = `<a href="${esc(ex.url)}" target="_blank" rel="noopener">${esc(ex.urlLabel || ex.url)}</a>`;
+  const sol = ex.solution ? `<a href="${solutionHref(ex.solution)}">Страница решения</a>` : '';
+  const svc = compact && service ? `<a href="/services/${service.slug}">К услуге →</a>` : '';
+  const imgW = ex.phone ? 400 : 960, imgH = ex.phone ? 400 : 600;
+  const shot = ex.image ? `<a class="work__shot${ex.phone ? ' work__shot--phone' : ''}" href="${esc(ex.url)}" target="_blank" rel="noopener"><img src="${imgSrc(ex.image)}" alt="${esc(ex.alt || ex.name)}" width="${imgW}" height="${imgH}" loading="lazy" decoding="async"></a>` : '';
+  return `          <article class="card work${compact ? ' work--compact' : ''}">
+            ${shot}
+            <div class="work__body">
+              <p class="work__kind">${esc(ex.kind)}</p>
+              <h3>${esc(ex.name)}</h3>
+              <p>${ex.text}</p>
+              <p class="work__links">${ext}${sol}${svc}</p>
+            </div>
+          </article>`;
+}
+function worksSection(items, { id = 'works', title = 'Реальные проекты', sub = '', compact = false } = {}) {
+  if (!items || !items.length) return '';
+  const grid = compact ? 'grid grid--4 work-grid' : `grid work-grid${items.length === 1 ? ' work-grid--one' : items.length === 2 ? ' grid--2' : ' grid--3'}`;
+  const cards = items.map((it) => workCard(it.ex || it, { compact, service: it.service || null })).join('\n');
+  return `    <section class="section" id="${id}">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Примеры работ</p><h2>${title}</h2>${sub ? `<p class="section__sub">${sub}</p>` : ''}</div>
+        <div class="${grid}">
+${cards}
+        </div>
+      </div>
+    </section>`;
+}
+
 // Кнопки готового решения: подставляют проект в форму заявки на этой же странице (см. attachProject в main.js)
 function projectButtons(p) {
   const btn = (cls, mode, text, line, label) => `<button class="btn${cls} btn--block project__btn" type="button" data-project-action="${mode}" data-id="${p.id}" data-name="${esc(p.name)}" data-line="${esc(line)}" data-label="${esc(label)}">${text}</button>`;
@@ -588,7 +623,7 @@ for (const p of projects) {
       <div class="container">
         ${productCards()}
       </div>
-    </section>`, `    <section class="section" id="niches">
+    </section>`, worksSection(SERVICES.flatMap((s) => (s.examples || []).map((ex) => ({ ex, service: s }))), { id: 'works', title: 'Сайты и приложения, которые уже работают', sub: 'Откройте живой проект или страницу услуги.', compact: true }), `    <section class="section" id="niches">
       <div class="container">
         <div class="section__head"><p class="eyebrow">По отраслям</p><h2>Решения для вашей сферы</h2><p class="section__sub">Типовые наборы функций и тарифы для конкретных видов бизнеса.</p></div>
         <ul class="niche-links">${NICHES_LIST.map((n) => `<li><a href="/dlya-biznesa/${n.slug}">${n.h1} ${n.h1grad}</a></li>`).join('')}</ul>
@@ -628,7 +663,7 @@ for (const s of SERVICES) {
           </ul></div>
         </div>
         ${s.included.some((x) => x.includes('*')) ? domainNote() : ''}
-        ${s.related ? `<p class="note"><b>Пример:</b> <a href="/solutions">${s.related.name}</a> — ${s.related.text} Его можно купить целиком или заказать такой же по подписке.</p>` : ''}
+        ${s.related ? `<p class="note"><b>Готовое решение:</b> <a href="${solutionHref(s.related.id)}">${s.related.name}</a> — ${s.related.text} Его можно купить целиком или заказать такой же по подписке.</p>` : ''}
       </div>
     </section>`;
   const mods = `    <section class="section" id="modules">
@@ -641,8 +676,9 @@ ${s.modules.map((id) => { const m = modById(id); return `          <div class="c
         <div class="teaser__actions"><a class="btn btn--lg" href="/prices?base=${b.id}#calc">Рассчитать в калькуляторе</a><a class="btn btn--ghost btn--lg" href="/prices">Все тарифы</a></div>
       </div>
     </section>`;
+  const works = worksSection(s.examples, { title: 'Живой проект по этой услуге', sub: 'Можно открыть в новой вкладке и посмотреть, как это работает.' });
   const faq = faqBlock(s.faq, { id: 'faq', title: `Вопросы: ${s.short.toLowerCase()}` });
-  const body = head + '\n\n' + sections([inc, mods, faq, lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` })]);
+  const body = head + '\n\n' + sections([inc, works, mods, faq, lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` })].filter(Boolean));
   const service = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.serviceType, description: s.desc, url: SITE + url, areaServed: 'RU', provider: ORG,
     offers: { ...offerPrice(b), url: SITE + url } };
   add(`services/${s.slug}.html`, url, layout({ url, active: 'svc-' + s.slug, title: s.title, desc: s.desc, jsonld: [c.json, service, faqLd(s.faq)], body }), '0.9');
