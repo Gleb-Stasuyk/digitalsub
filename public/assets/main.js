@@ -349,17 +349,37 @@
     });
   }
 
-  const sendBtn = $('#calc-send');
-  if (sendBtn) sendBtn.addEventListener('click', () => {
-    if (!lastCalc) return;
+  function applyCalcToForm() {
+    if (!lastCalc || !$('#f-calc')) return false;
     const sel = $('#f-product');
     const map = { landing: 'Лендинг', site: 'Многостраничный сайт', shop: 'Интернет-магазин', android: 'Мобильное приложение Android', webapp: 'Веб-приложение', desktop: 'Десктоп-приложение' };
     const val = map[lastCalc.base.id] || lastCalc.base.name;
     if (sel) { if (![...sel.options].some((o) => o.value === val)) sel.add(new Option(val, val)); sel.value = val; }
     state.attached = true; attachCalc();
-    $('#lead').scrollIntoView({ behavior: 'smooth' });
+    return true;
+  }
+  function goToLead(statusText) {
+    const lead = $('#lead');
+    if (lead) lead.scrollIntoView({ behavior: 'smooth' });
     setTimeout(() => { const n = $('#f-name'); if (n) n.focus({ preventScroll: true }); }, 500);
-    const st = $('#form-status'); if (st) { st.className = 'form__status form__status--ok'; st.textContent = '✓ Расчёт добавлен в заявку. Укажите имя и контакт и нажмите «Отправить заявку».'; }
+    if (statusText) {
+      const st = $('#form-status');
+      if (st) { st.className = 'form__status form__status--ok'; st.textContent = statusText; }
+    }
+  }
+  const sendBtn = $('#calc-send');
+  if (sendBtn) sendBtn.addEventListener('click', () => {
+    if (!lastCalc) return;
+    applyCalcToForm();
+    goToLead('✓ Расчёт добавлен в заявку. Укажите имя и контакт и нажмите «Отправить заявку».');
+  });
+  // С липкой кнопки «Оставить заявку» тоже прикладываем текущий расчёт, если калькулятор уже открыт
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href="#lead"], a[href="/#lead"], .mob-cta a[href$="#lead"]');
+    if (!a || !lastCalc || !$('#calculator')) return;
+    applyCalcToForm();
+    const st = $('#form-status');
+    if (st) { st.className = 'form__status form__status--ok'; st.textContent = '✓ Расчёт добавлен в заявку. Укажите имя и контакт и нажмите «Отправить заявку».'; }
   });
 
   /* ---------- Готовые решения ---------- */
@@ -451,8 +471,18 @@
       if (!data.name || data.name.trim().length < 2) bad.push('#f-name');
       if (!data.contact || data.contact.trim().length < 3) bad.push('#f-contact');
       bad.forEach((s) => $(s).closest('.field').classList.add('field--err'));
-      if (bad.length) { setStatus('Заполните имя и телефон или Telegram.', false); $(bad[0]).focus(); return; }
-      if (!data.consent) { setStatus('Нужно согласие на обработку персональных данных.', false); return; }
+      if (bad.length) { setStatus('Заполните имя и телефон или Telegram.', false); const el=$(bad[0]); (status||el).scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); return; }
+      const consent = form.querySelector('[name="consent"]');
+      if (consent) consent.closest('label')?.classList.remove('check--err');
+      if (!data.consent) {
+        setStatus('Нужно согласие на обработку персональных данных.', false);
+        if (consent) {
+          consent.closest('label')?.classList.add('check--err');
+          consent.focus();
+          consent.closest('label')?.scrollIntoView({ block: 'center' });
+        }
+        return;
+      }
       const btn = $('button[type="submit"]', form); btn.disabled = true; btn.textContent = 'Отправляем…';
       try {
         const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });

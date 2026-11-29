@@ -20,6 +20,13 @@ const nb = (n) => new Intl.NumberFormat('ru-RU').format(n).replace(/\s/g, '\u00a
 const rub = (n) => `${nb(n)}\u00a0₽`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const metaDesc = (s, max = 155) => {
+  const t = strip(s);
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf(', '), cut.lastIndexOf(' '));
+  return (i > 80 ? cut.slice(0, i) : cut).replace(/[ ,;:—\-]+$/, '') + '…';
+};
 const baseById = (id) => { const b = P.bases.find((x) => x.id === id); if (!b) throw new Error('base ' + id); return b; };
 const TG_URL = 'https://t.me/DigitalSubInfo';
 const TG_A = `<a href="${TG_URL}" target="_blank" rel="noopener">Telegram</a>`;
@@ -132,7 +139,7 @@ function lead({ product, title, text, niche } = {}) {
 function crumbs(list) {
   const items = [['/', 'Главная'], ...list];
   const html = `<nav class="crumbs" aria-label="Навигационная цепочка"><ol>${items.map(([h, t], i) => i === items.length - 1 ? `<li aria-current="page">${t}</li>` : `<li><a href="${h}">${t}</a></li>`).join('')}</ol></nav>`;
-  const json = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: SITE + h })) };
+  const json = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: { '@type': 'WebPage', '@id': SITE + h, name: t, url: SITE + h } })) };
   return { html, json };
 }
 
@@ -232,6 +239,10 @@ ${header(active)}
 ${body}
   </main>
 
+  <nav class="mob-cta" aria-label="Быстрые действия">
+    <a class="btn btn--sm" href="#lead">Оставить заявку</a>
+    <a class="btn btn--ghost btn--sm" href="${TG_URL}" target="_blank" rel="noopener">Telegram</a>
+  </nav>
 ${FOOTER}
   <script src="/assets/main.js?v=${ASSET_V}" defer></script>
 </body>
@@ -296,6 +307,15 @@ function workCard(ex, { compact = false, service = null } = {}) {
             </div>
           </article>`;
 }
+function relatedServices(current) {
+  const links = SERVICES.filter((x) => x.slug !== current.slug).map((x) => `<a href="/services/${x.slug}">${x.short}</a>`);
+  return `    <section class="section" id="related-services">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Ещё услуги</p><h2>Что ещё можно заказать</h2><p class="section__sub">Все основы с ценой, сроками и составом — на своей странице. В том числе <a href="/services/desktop">десктоп-приложение для Windows</a>.</p></div>
+        <div class="svc-related">${links.join('')}</div>
+      </div>
+    </section>`;
+}
 function worksSection(items, { id = 'works', title = 'Реальные проекты', sub = '', compact = false } = {}) {
   if (!items || !items.length) return '';
   const grid = compact ? 'grid grid--4 work-grid' : `grid work-grid${items.length === 1 ? ' work-grid--one' : items.length === 2 ? ' grid--2' : ' grid--3'}`;
@@ -321,7 +341,7 @@ function projectCard(p) {
   const url = `/solutions/${p.slug}`;
   const [img, alt] = p.images[0];
   return `          <article class="card project" data-project="${p.id}">
-            <a class="project__shot${p.portrait ? ' project__shot--phone' : ''}" href="${url}" tabindex="-1" aria-hidden="true"><img src="${imgSrc(img)}" alt="" ${imgDims(p)} loading="lazy" decoding="async"></a>
+            <a class="project__shot${p.portrait ? ' project__shot--phone' : ''}" href="${url}" tabindex="-1" aria-hidden="true"><img src="${imgSrc(img)}" alt="${esc(alt)}" ${imgDims(p)} loading="lazy" decoding="async"></a>
             <div class="project__body">
               <p class="project__niche">${p.niche}</p>
               <h3><a class="project__title" href="${url}">${p.name}</a>${p.host ? ` <span class="project__host">${p.host}</span>` : ''}</h3>
@@ -440,11 +460,31 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
         <div class="teaser__actions"><a class="btn btn--ghost btn--lg" href="/dlya-biznesa">Все отрасли</a></div>
       </div>
     </section>`;
-  const body = hero + '\n\n' + sections([how, part('remote'), what, niches, tariffs, bo, lead()]);
+  const homeWorks = worksSection(SERVICES.flatMap((s) => (s.examples || []).map((ex) => ({ ex, service: s }))), {
+    id: 'works', title: 'Сайты и приложения, которые уже работают',
+    sub: 'Живые проекты, которые можно открыть и посмотреть. Подробный разбор — на <a href="/keysy">странице кейсов</a>.',
+    compact: true,
+  });
+  const trust = `    <section class="section" id="trust">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Условия, которые можно проверить</p>
+          <h2>Как мы оформляем работу</h2>
+          <p class="section__sub">Без выдуманных отзывов и чужих имён — только то, что уже есть на сайте и в документах.</p>
+        </div>
+        <div class="grid grid--4 trust-grid">
+          <article class="card"><h3>Живые проекты</h3><p>Можно открыть <a href="https://aliasgame.pro" target="_blank" rel="noopener">Alias</a>, <a href="https://simpleab.ru" target="_blank" rel="noopener">SimpleAB</a> и <a href="https://l2start.ru/ru/download" target="_blank" rel="noopener">L2Start</a>. Разбор — в <a href="/keysy">кейсах</a>.</p></article>
+          <article class="card"><h3>Прототип до оплаты</h3><p>Для лендинга, многостраничного сайта и магазина сначала делаем бесплатный прототип — до оплаты и до договора.</p></article>
+          <article class="card"><h3>Договор онлайн</h3><p>Спецификацию, подпись и документы оформляем удалённо, без поездки в офис. Как это устроено — в <a href="/blog/kak-podpisat-dogovor-onlajn">статье о договоре</a>.</p></article>
+          <article class="card"><h3>Чек НПД</h3><p>Исполнитель — самозанятый: после оплаты вы получаете чек НПД. Реквизиты и ИНН — на <a href="/rekvizity">отдельной странице</a>.</p></article>
+        </div>
+      </div>
+    </section>`;
+  const body = hero + '\n\n' + sections([how, part('remote'), homeWorks, trust, what, niches, tariffs, bo, lead()]);
   add('index.html', '/', layout({
     url: '/', active: 'home',
     title: 'DigitalSub — сайты и приложения по подписке с правом выкупа',
-    desc: 'Сайты, интернет-магазины и приложения для бизнеса по подписке от 4 900 ₽/мес: хостинг, домен и поддержка включены, запуск за 3–7 дней, право выкупа.',
+    desc: 'Сайт, магазин или приложение по подписке от 4 900 ₽/мес: без разовой оплаты разработки, хостинг и домен в платеже, запуск за 3–7 дней, право выкупа.',
     ogDesc: 'Не платите за разработку — подпишитесь на готовый продукт для своего бизнеса. От 4 900 ₽/мес, первая версия сайта за 3–7 дней.',
     head: '  <meta name="yandex-verification" content="57df291596b35bf1" />\n  <meta name="keywords" content="сайт по подписке, сайт в рассрочку, разработка сайтов, CRM для бизнеса, онлайн-запись, веб-приложение, мобильное приложение Android, десктоп-приложение, выкуп сайта">\n  <script src="/assets/legacy-hash.js"></script>\n',
     jsonld: [
@@ -474,8 +514,8 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
     </section>`, part('remote'), lead({ text: 'Отправьте расчёт из калькулятора или опишите задачу — ответим в течение рабочего дня, уточним детали и зафиксируем цену в договоре.' })]);
   const offers = { '@context': 'https://schema.org', '@type': 'OfferCatalog', name: 'Тарифы DigitalSub', url: SITE + '/prices', itemListElement: SERVICES.map((s) => { const b = baseById(s.base); return { ...offerPrice(b), name: b.name, url: `${SITE}/services/${s.slug}` }; }) };
   add('prices.html', '/prices', layout({ url: '/prices', active: 'prices',
-    title: 'Цены на сайты и приложения по подписке — калькулятор | DigitalSub',
-    desc: `Тарифы DigitalSub: лендинг от 4 900 ₽/мес, многостраничный сайт от 9 900 ₽, интернет-магазин от 14 900 ₽, веб-приложение от 19 900 ₽, Android от 29 900 ₽, десктоп от 34 900 ₽. Цены при подписке на 36 месяцев, модули и калькулятор стоимости с выкупом.`,
+    title: 'Цены на сайт по подписке и калькулятор | DigitalSub',
+    desc: `Сколько стоит сайт по подписке: лендинг от 4 900 ₽/мес, магазин от 14 900 ₽. Калькулятор, без разовой оплаты разработки, право выкупа.`,
     head: '  <link rel="preload" href="/assets/pricing.json" as="fetch" crossorigin>\n',
     jsonld: [c.json, offers], body }), '0.9', 'weekly');
 }
@@ -512,8 +552,8 @@ ${projects.map(projectCard).join('\n')}
     + '\n\n' + sections([list, sell, lead({ product: 'Готовое решение', title: 'Интересует проект?', text: 'Нажмите кнопку в карточке — проект добавится в заявку. Ответим в течение рабочего дня.' })]);
   const items = projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/solutions/${p.slug}`, name: p.name }));
   add('solutions.html', '/solutions', layout({ url: '/solutions', active: 'solutions',
-    title: 'Готовые решения: сайты, приложения и сервисы на продажу | DigitalSub',
-    desc: 'Готовые проекты DigitalSub: частный защищённый VPN для команды или семьи от 30 000 ₽, интернет-магазин ARM Game, мобильная игра Alias, веб-приложение SimpleAB и игровой проект L2Start. Купите проект целиком или закажите такой же по подписке.',
+    title: 'Готовые сайты и приложения на продажу | DigitalSub',
+    desc: 'Готовые проекты: VPN от 30 000 ₽, SimpleAB, Alias и L2Start. Можно купить целиком или заказать такой же продукт по подписке.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Готовые решения DigitalSub', itemListElement: items }], body }), '0.8');
 }
 
@@ -575,14 +615,16 @@ for (const p of projects) {
       </div>
     </section>`;
   const body = top + '\n\n' + sections([details, lead({ product: 'Готовое решение', title: svc ? 'Заказать личный VPN' : `Интересует ${p.name}?`, text: 'Нажмите кнопку выше или опишите задачу — ответим в течение рабочего дня.' })]);
-  const product = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: strip(p.about), url: SITE + url, category: p.niche, image: p.images.filter(([f]) => !f.endsWith('.svg')).map(([f]) => SITE + imgSrc(f)), brand: ORG };
+  const product = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: strip(p.about), url: SITE + url, image: p.images.filter(([f]) => !f.endsWith('.svg')).map(([f]) => SITE + imgSrc(f)), brand: { '@type': 'Brand', name: 'DigitalSub' } };
   if (p.schemaType) product.additionalType = p.schemaType;
   if (!product.image.length) delete product.image;
-  // Цена указывается в разметке только если она задана в projects.json (без выдуманной цены для «по запросу»)
-  if (typeof p.price === 'number') product.offers = { '@type': 'Offer', price: p.price, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url: SITE + url, seller: ORG };
+  // Числовая цена — только если задана в projects.json; иначе Offer без суммы («цена по запросу»), без выдуманной цифры
+  product.offers = typeof p.price === 'number'
+    ? { '@type': 'Offer', price: p.price, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url: SITE + url, seller: ORG }
+    : { '@type': 'Offer', priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url: SITE + url, seller: ORG, description: 'Цена по запросу' };
   add(`solutions/${p.slug}.html`, url, layout({ url, active: 'solutions',
     title: p.title || (svc ? 'Личный VPN на вашем сервере — развёртывание и настройка | DigitalSub' : `${p.name} — купить готовый проект: ${p.niche.split(' · ')[0].toLowerCase()} | DigitalSub`),
-    desc: strip(p.short).slice(0, 200), jsonld: [c.json, product], body }), '0.7');
+    desc: p.desc || metaDesc(p.short), jsonld: [c.json, product], body }), '0.7');
 }
 
 // Выкуп
@@ -595,8 +637,8 @@ for (const p of projects) {
     actions: '<a class="btn btn--lg" href="/prices#calc">Посчитать выкуп</a><a class="btn btn--ghost btn--lg" href="#lead">Задать вопрос</a>' })
     + '\n\n' + sections([buyout, compare, lead()]);
   add('buyout.html', '/buyout', layout({ url: '/buyout', active: 'buyout',
-    title: 'Выкуп сайта или приложения по подписке и переуступка | DigitalSub',
-    desc: 'Как выкупить продукт по подписке: 12 платежей без скидки минус 30% оплаченного, минимум 3 платежа. Переуступка проекта — 15% от остаточной стоимости, от 30 000 ₽; продажа через каталог — 10%. Сравнение с разработкой под ключ.',
+    title: 'Выкуп сайта по подписке и переуступка | DigitalSub',
+    desc: 'Как выкупить сайт или приложение по подписке: 12 платежей минус 30% оплаченного, минимум 3 платежа. Переуступка от 30 000 ₽, продажа через каталог — 10%.',
     jsonld: [c.json], body }), '0.8');
 }
 
@@ -609,8 +651,8 @@ for (const p of projects) {
     lead: 'Как устроена подписка, сроки, что входит в тариф, выкуп, домен, правки и продвижение. Не нашли ответ — спросите в заявке внизу страницы.' })
     + '\n\n' + sections([dropHead(faq), lead({ title: 'Остались вопросы?' })]);
   add('faq.html', '/faq', layout({ url: '/faq', active: 'faq',
-    title: 'Вопросы о сайтах и приложениях по подписке | DigitalSub',
-    desc: 'Ответы на вопросы о подписке DigitalSub: сроки разработки, что входит в подписку, минимальный срок, выкуп и переуступка проекта, домен, правки, продвижение и готовые решения.',
+    title: 'Вопросы о сайте по подписке | DigitalSub',
+    desc: 'Как устроена подписка на сайт или приложение: сроки, состав тарифа, выкуп, домен, правки и готовые решения. Не нашли ответ — напишите в заявке.',
     jsonld: [c.json, faqLd(items)], body }), '0.7');
 }
 
@@ -618,9 +660,10 @@ for (const p of projects) {
 {
   const c = crumbs([['/services', 'Услуги']]);
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Услуги', h1: 'Сайты и приложения <span class="grad">по подписке</span>',
-    lead: 'Шесть основ продукта — от лендинга до программы для Windows. Выберите подходящую: на странице каждой услуги — что входит, сроки, цена, модули и ответы на вопросы.' })
+    lead: 'Шесть основ продукта — от лендинга до программы для Windows, включая <a href="/services/desktop">десктоп-приложение</a>. На странице каждой услуги — что входит, сроки, цена, модули и ответы на вопросы.' })
     + '\n\n' + sections([`    <section class="section" id="what">
       <div class="container">
+        <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Шесть основ: от лендинга до программы для Windows</h2></div>
         ${productCards()}
       </div>
     </section>`, worksSection(SERVICES.flatMap((s) => (s.examples || []).map((ex) => ({ ex, service: s }))), { id: 'works', title: 'Сайты и приложения, которые уже работают', sub: 'Откройте живой проект или страницу услуги.', compact: true }), `    <section class="section" id="niches">
@@ -631,8 +674,8 @@ for (const p of projects) {
       </div>
     </section>`, part('how'), lead()]);
   add('services.html', '/services', layout({ url: '/services', active: 'services',
-    title: 'Услуги DigitalSub: разработка сайтов и приложений по подписке',
-    desc: 'Лендинги, многостраничные сайты, интернет-магазины, веб-приложения, Android-приложения и десктоп-программы по подписке от 4 900 ₽/мес с хостингом, поддержкой и правом выкупа.',
+    title: 'Разработка сайта по подписке — услуги DigitalSub',
+    desc: 'Сайт, магазин, веб-, Android- и десктоп-приложение по подписке от 4 900 ₽/мес: хостинг и поддержка в платеже, без разовой оплаты разработки, право выкупа.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Услуги DigitalSub', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/services/${s.slug}`, name: s.name })) }], body }), '0.9');
 }
 
@@ -678,7 +721,7 @@ ${s.modules.map((id) => { const m = modById(id); return `          <div class="c
     </section>`;
   const works = worksSection(s.examples, { title: 'Живой проект по этой услуге', sub: 'Можно открыть в новой вкладке и посмотреть, как это работает.' });
   const faq = faqBlock(s.faq, { id: 'faq', title: `Вопросы: ${s.short.toLowerCase()}` });
-  const body = head + '\n\n' + sections([inc, works, mods, faq, lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` })].filter(Boolean));
+  const body = head + '\n\n' + sections([inc, works, mods, relatedServices(s), faq, lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` })].filter(Boolean));
   const service = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.serviceType, description: s.desc, url: SITE + url, areaServed: 'RU', provider: ORG,
     offers: { ...offerPrice(b), url: SITE + url } };
   add(`services/${s.slug}.html`, url, layout({ url, active: 'svc-' + s.slug, title: s.title, desc: s.desc, jsonld: [c.json, service, faqLd(s.faq)], body }), '0.9');
@@ -704,8 +747,8 @@ ${NICHES.map((n) => { const b = baseById(n.base); return `          <article cla
       </div>
     </section>`, lead()]);
   add('dlya-biznesa.html', '/dlya-biznesa', layout({ url: '/dlya-biznesa', active: 'niches',
-    title: 'Сайты для бизнеса по отраслям — по подписке | DigitalSub',
-    desc: 'Сайты и приложения для салонов красоты, стоматологий, ремонтных компаний, кафе с доставкой и интернет-магазинов по подписке: без оплаты разработки, с хостингом, поддержкой и правом выкупа.',
+    title: 'Сайты для бизнеса по отраслям по подписке | DigitalSub',
+    desc: 'Сайт для салона, клиники, ремонта, кафе или магазина по подписке: без разовой оплаты разработки, хостинг в платеже, право выкупа.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Решения DigitalSub по отраслям', itemListElement: NICHES.map((n, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/dlya-biznesa/${n.slug}`, name: n.h1 + ' ' + n.h1grad })) }], body }), '0.8');
 }
 
@@ -849,8 +892,8 @@ ${CASES.map(caseHtml).join('\n')}
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Кейсы', h1: 'Кейсы: <span class="grad">что мы сделали</span>',
     lead: 'Игровой проект с собственным сервером и лаунчером, веб-сервис для аналитиков, интернет-магазин и мобильная игра. Задача, решение, стек и результат по каждому проекту.' })
     + '\n\n' + sections([list, lead({ title: 'Нужен похожий проект?', text: 'Расскажите о задаче — ответим в течение рабочего дня и предложим формат: подписка с правом выкупа или покупка готового решения.' })]);
-  add('keysy.html', '/keysy', layout({ url: '/keysy', active: 'cases', title: 'Кейсы DigitalSub: сайты, веб-сервисы, магазин и мобильная игра',
-    desc: 'Кейсы DigitalSub: игровой проект L2Start с сервером и лаунчером, калькулятор A/B-тестов SimpleAB, интернет-магазин ARM Game и Android-игра Alias. Задача, решение, стек и результат.',
+  add('keysy.html', '/keysy', layout({ url: '/keysy', active: 'cases', title: 'Кейсы: Alias, SimpleAB, L2Start и ARM Game | DigitalSub',
+    desc: 'Реальные проекты DigitalSub: сайт и игра Alias, калькулятор SimpleAB, магазин ARM Game, сервер и лаунчер L2Start. Задача, стек и результат.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Кейсы DigitalSub', itemListElement: CASES.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/keysy#${k.id}`, name: k.name })) }], body }), '0.7');
 }
 
@@ -892,7 +935,7 @@ ${a.html.split('\n').map((l) => '        ' + l).join('\n')}
       <div class="container">
         <div class="grid grid--2 posts">
 ${posts.map((a) => `          <article class="card feature post-card">
-            ${a.cover ? `<img class="post-card__img" src="${a.cover.webp}" alt="" width="1200" height="630" loading="lazy" decoding="async">` : ''}
+            ${a.cover ? `<img class="post-card__img" src="${a.cover.webp}" alt="${esc(a.cover.alt || a.h1)}" width="1200" height="630" loading="lazy" decoding="async">` : ''}
             <p class="post__meta"><time datetime="${a.date}">${ruDate(a.date)}</time> · ${a.minutes} мин чтения</p>
             <h2 class="post-card__title"><a class="feature__link" href="/blog/${a.slug}">${a.h1}</a></h2>
             <p>${a.desc}</p>
@@ -901,7 +944,7 @@ ${posts.map((a) => `          <article class="card feature post-card">
         </div>
       </div>
     </section>`;
-  add('blog.html', '/blog', layout({ url: '/blog', active: 'blog', title: 'Блог DigitalSub: цены на сайты, подписка, выбор подрядчика', desc: 'Статьи о стоимости сайтов и приложений, разработке по подписке и выборе подрядчика для малого бизнеса.',
+  add('blog.html', '/blog', layout({ url: '/blog', active: 'blog', title: 'Блог: сайт по подписке, цены и выбор подрядчика', desc: 'Статьи о стоимости сайта, разработке по подписке с правом выкупа и о том, как выбрать подрядчика для малого бизнеса.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'Blog', name: 'Блог DigitalSub', url: SITE + '/blog', inLanguage: 'ru', publisher: ORG,
       blogPost: posts.map((a) => ({ '@type': 'BlogPosting', headline: a.h1, url: `${SITE}/blog/${a.slug}`, datePublished: a.date, ...(a.cover ? { image: SITE + a.cover.og } : {}) })) }], body }), '0.7', 'weekly');
 }
@@ -910,7 +953,7 @@ ${posts.map((a) => `          <article class="card feature post-card">
 {
   const c = crumbs([['/privacy', 'Политика конфиденциальности']]);
   const body = part('privacy').replace('<main class="legal">', '<div class="legal">').replace('</main>', '</div>').replace('<div class="container container--narrow">', `<div class="container container--narrow">\n      ${c.html}`);
-  add('privacy.html', '/privacy', layout({ url: '/privacy', active: '', title: 'Политика конфиденциальности — DigitalSub', desc: 'Политика обработки персональных данных сайта digitalsub.ru', jsonld: [c.json], body }), '0.2', 'yearly');
+  add('privacy.html', '/privacy', layout({ url: '/privacy', active: '', title: 'Политика конфиденциальности — DigitalSub', desc: 'Политика обработки персональных данных сайта digitalsub.ru: какие данные собираем, зачем они нужны и как долго хранятся.', jsonld: [c.json], body }), '0.2', 'yearly');
 }
 
 // Контакты, реквизиты, согласие на обработку ПДн
@@ -920,9 +963,9 @@ ${posts.map((a) => `          <article class="card feature post-card">
     const body = part(slug).replace('<main class="legal">', '<div class="legal">').replace('</main>', '</div>').replace('<div class="container container--narrow">', `<div class="container container--narrow">\n      ${c.html}`) + extra;
     add(`${slug}.html`, `/${slug}`, layout({ url: `/${slug}`, active: '', title, desc, jsonld: [c.json], body }), slug === 'kontakty' ? '0.5' : '0.2', 'yearly');
   };
-  legalPage('kontakty', 'Контакты', 'Контакты DigitalSub — работаем удалённо по всей России', 'Как связаться с DigitalSub: email info@digitalsub.ru, Telegram https://t.me/DigitalSubInfo и заявка на сайте. Работаем удалённо по всей России, договор и документы — онлайн.', '\n\n' + lead({ title: 'Напишите нам' }));
-  legalPage('rekvizity', 'Реквизиты', 'Реквизиты — DigitalSub', 'Реквизиты исполнителя DigitalSub: самозанятый Стасюк Глеб Юрьевич, ИНН 781450861386, email info@digitalsub.ru.');
-  legalPage('soglasie', 'Согласие на обработку данных', 'Согласие на обработку персональных данных — DigitalSub', 'Согласие на обработку персональных данных при отправке заявки на сайте digitalsub.ru (152-ФЗ).');
+  legalPage('kontakty', 'Контакты', 'Контакты DigitalSub — работаем удалённо по России', 'Связаться с DigitalSub: info@digitalsub.ru, Telegram @DigitalSubInfo или заявка на сайте. Работаем удалённо, договор и документы — онлайн.', '\n\n' + lead({ title: 'Напишите нам' }));
+  legalPage('rekvizity', 'Реквизиты', 'Реквизиты и ИНН исполнителя — DigitalSub', 'Реквизиты исполнителя DigitalSub: самозанятый Стасюк Глеб Юрьевич, ИНН 781450861386, email info@digitalsub.ru.');
+  legalPage('soglasie', 'Согласие на обработку данных', 'Согласие на обработку персональных данных — DigitalSub', 'Согласие на обработку персональных данных, которое вы даёте при отправке заявки на сайте digitalsub.ru (152-ФЗ).');
 }
 
 // Файлы подтверждения прав (Яндекс Вебмастер, Google Search Console) копируются как есть, без изменений

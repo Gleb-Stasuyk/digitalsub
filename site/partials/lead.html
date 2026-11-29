@@ -8,6 +8,7 @@
           <p class="lead-box__tg">Или напишите нам в <a href="https://t.me/DigitalSubInfo" target="_blank" rel="noopener">Telegram</a></p>
         </div>
         <form class="card form" id="lead-form" action="/api/lead" method="post" novalidate>
+          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
           <div class="field">
             <label for="f-name">Имя</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" placeholder="Как к вам обращаться">
@@ -41,11 +42,10 @@
             <span>Подписать соглашение о неконкуренции и неразглашении (+9&nbsp;900&nbsp;₽) — <a href="/faq#nda" target="_blank" rel="noopener">что это</a></span>
           </label>
           <label class="check">
-            <input type="checkbox" name="consent" value="1" required>
+            <input type="checkbox" name="consent" id="f-consent" value="1" required>
             <span>Даю <a href="/soglasie" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и ознакомлен с <a href="/privacy" target="_blank" rel="noopener">политикой конфиденциальности</a></span>
           </label>
           <button class="btn btn--lg btn--block" type="submit">Отправить заявку</button>
-          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
