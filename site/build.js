@@ -450,38 +450,12 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
         </div>
       </div>
     </section>`;
-  const niches = `    <section class="section" id="niches">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow">Для вашего бизнеса</p>
-          <h2>Готовые сценарии по отраслям</h2>
-          <p class="section__sub">Что входит, сколько стоит и как быстро запускается сайт или приложение для вашей сферы.</p>
-        </div>
-        <ul class="niche-links">${NICHES_LIST.map((n) => `<li><a href="/dlya-biznesa/${n.slug}">${n.h1} ${n.h1grad}</a></li>`).join('')}</ul>
-        <div class="teaser__actions"><a class="btn btn--ghost btn--lg" href="/dlya-biznesa">Все отрасли</a></div>
-      </div>
-    </section>`;
   const homeWorks = worksSection(SERVICES.flatMap((s) => (s.examples || []).map((ex) => ({ ex, service: s }))), {
     id: 'works', title: 'Сайты и приложения, которые уже работают',
     sub: 'Живые проекты, которые можно открыть и посмотреть. Подробный разбор — на <a href="/keysy">странице кейсов</a>.',
     compact: true,
   });
-  const trust = `    <section class="section" id="trust">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow">Условия, которые можно проверить</p>
-          <h2>Как мы оформляем работу</h2>
-          <p class="section__sub">Без выдуманных отзывов и чужих имён — только то, что уже есть на сайте и в документах.</p>
-        </div>
-        <div class="grid grid--4 trust-grid">
-          <article class="card"><h3>Живые проекты</h3><p>Можно открыть <a href="https://aliasgame.pro" target="_blank" rel="noopener">Alias</a>, <a href="https://simpleab.ru" target="_blank" rel="noopener">SimpleAB</a> и <a href="https://l2start.ru/ru/download" target="_blank" rel="noopener">L2Start</a>. Разбор — в <a href="/keysy">кейсах</a>.</p></article>
-          <article class="card"><h3>Прототип до оплаты</h3><p>Для лендинга, многостраничного сайта и магазина сначала делаем бесплатный прототип — до оплаты и до договора.</p></article>
-          <article class="card"><h3>Договор онлайн</h3><p>Спецификацию, подпись и документы оформляем удалённо, без поездки в офис. Как это устроено — в <a href="/blog/kak-podpisat-dogovor-onlajn">статье о договоре</a>.</p></article>
-          <article class="card"><h3>Чек НПД</h3><p>Исполнитель — самозанятый: после оплаты вы получаете чек НПД. Реквизиты и ИНН — на <a href="/rekvizity">отдельной странице</a>.</p></article>
-        </div>
-      </div>
-    </section>`;
-  const body = hero + '\n\n' + sections([how, part('remote'), homeWorks, trust, what, niches, tariffs, bo, lead()]);
+  const body = hero + '\n\n' + sections([how, part('remote'), homeWorks, what, tariffs, bo, lead()]);
   add('index.html', '/', layout({
     url: '/', active: 'home',
     title: 'DigitalSub — сайты и приложения по подписке с правом выкупа',

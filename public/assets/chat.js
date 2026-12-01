@@ -87,18 +87,32 @@
   };
 
   const root = el('div', { class: 'ds-chat', id: 'ds-chat' });
-  const toggle = el('button', { class: 'ds-chat__toggle', type: 'button', 'aria-label': 'Открыть консультанта', 'aria-expanded': 'false', 'aria-controls': 'ds-chat-panel' });
-  toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 5v2h10V9H7zm0 4v2h7v-2H7z"/></svg>';
-  const panel = el('div', { class: 'ds-chat__panel', id: 'ds-chat-panel', role: 'dialog', 'aria-label': 'Консультант DigitalSub', hidden: 'hidden' });
+  const toggle = el('button', { class: 'ds-chat__toggle', type: 'button', 'aria-label': 'Открыть ИИ-консультанта', 'aria-expanded': 'false', 'aria-controls': 'ds-chat-panel' });
+  toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 5v2h10V9H7zm0 4v2h7v-2H7z"/></svg><span class="ds-chat__badge">ИИ</span>';
+  const panel = el('div', { class: 'ds-chat__panel', id: 'ds-chat-panel', role: 'dialog', 'aria-label': 'ИИ-консультант DigitalSub', hidden: 'hidden' });
   const closeBtn = el('button', { class: 'ds-chat__close', type: 'button', 'aria-label': 'Закрыть' }, '×');
   const head = el('div', { class: 'ds-chat__head' },
-    el('div', {}, el('h2', {}, 'Консультант DigitalSub'), el('p', {}, 'Ответит по услугам и ценам')),
+    el('div', {}, el('h2', {}, 'ИИ-консультант DigitalSub'), el('p', {}, 'Ответит по услугам и ценам')),
     closeBtn);
+  const noticeLead = el('button', { type: 'button' }, 'Оставить заявку');
+  noticeLead.addEventListener('click', () => {
+    if (typeof window.dsOpenLead === 'function') window.dsOpenLead({ message: 'Уточнение у менеджера из чата', source: 'chat' });
+    else {
+      try { sessionStorage.setItem('ds_lead_prefill', JSON.stringify({ message: 'Уточнение у менеджера из чата', source: 'chat', at: Date.now() })); } catch (e) { /* ignore */ }
+      location.href = '/#lead';
+    }
+    setOpen(false);
+  });
+  const notice = el('div', { class: 'ds-chat__notice' },
+    el('p', {}, 'ИИ-консультант пока учится — подробности уточняйте у менеджера.'),
+    el('div', { class: 'ds-chat__notice-links' },
+      el('a', { href: TG, target: '_blank', rel: 'noopener' }, 'Telegram'),
+      noticeLead));
   const log = el('div', { class: 'ds-chat__log', 'aria-live': 'polite' });
   const input = el('textarea', { rows: '1', maxlength: String(MAX_MSG), placeholder: 'Ваш вопрос…', 'aria-label': 'Сообщение консультанту' });
   const sendBtn = el('button', { type: 'submit', 'aria-label': 'Отправить' }, '→');
   const form = el('form', { class: 'ds-chat__form' }, input, sendBtn);
-  panel.append(head, log, form);
+  panel.append(head, notice, log, form);
   root.append(toggle, panel);
   document.body.append(root);
 
@@ -137,8 +151,8 @@
     open = v;
     root.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { panel.removeAttribute('hidden'); toggle.setAttribute('aria-label', 'Закрыть консультанта'); input.focus(); goal('chat_open'); }
-    else { panel.setAttribute('hidden', ''); toggle.setAttribute('aria-label', 'Открыть консультанта'); }
+    if (open) { panel.removeAttribute('hidden'); toggle.setAttribute('aria-label', 'Закрыть ИИ-консультанта'); input.focus(); goal('chat_open'); }
+    else { panel.setAttribute('hidden', ''); toggle.setAttribute('aria-label', 'Открыть ИИ-консультанта'); }
     place();
   }
   toggle.addEventListener('click', () => setOpen(!open));

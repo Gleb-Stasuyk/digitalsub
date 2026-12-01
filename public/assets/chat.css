@@ -1,17 +1,21 @@
 /* Виджет консультанта: не пересекается с .mob-cta и .cookie — позицию считает JS */
 .ds-chat{position:fixed;z-index:57;right:16px;bottom:24px;font-family:var(--font);pointer-events:none}
 .ds-chat *{box-sizing:border-box}
-.ds-chat__toggle{pointer-events:auto;width:56px;height:56px;border:0;border-radius:50%;padding:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--brand),#8b5cf6);box-shadow:0 8px 24px rgba(109,93,252,.4);display:grid;place-items:center}
+.ds-chat__toggle{pointer-events:auto;position:relative;width:56px;height:56px;min-width:56px;min-height:56px;border:0;border-radius:50%;padding:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--brand),#8b5cf6);box-shadow:0 8px 24px rgba(109,93,252,.4);display:grid;place-items:center}
 .ds-chat__toggle:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(109,93,252,.5)}
 .ds-chat__toggle svg{width:26px;height:26px;fill:currentColor}
-.ds-chat__badge{position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--brand-2);box-shadow:0 0 0 2px var(--bg)}
+.ds-chat__badge{position:absolute;right:-8px;top:-8px;min-width:28px;height:22px;padding:0 6px;border-radius:999px;background:var(--brand-2);color:#0b1020;font-size:11px;font-weight:800;letter-spacing:.06em;line-height:22px;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
 .ds-chat__panel{pointer-events:auto;position:absolute;right:0;bottom:68px;width:min(380px,calc(100vw - 32px));height:min(560px,70vh);display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .ds-chat.is-open .ds-chat__panel{display:flex}
 .ds-chat.is-open .ds-chat__toggle{background:var(--card-2);border:1px solid var(--line);box-shadow:none}
 .ds-chat__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card-2)}
 .ds-chat__head h2{margin:0;font-size:1rem;font-weight:700}
 .ds-chat__head p{margin:0;color:var(--muted);font-size:.8rem}
-.ds-chat__close{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font-size:1.4rem;line-height:1}
+.ds-chat__close{width:44px;height:44px;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font-size:1.4rem;line-height:1}
+.ds-chat__notice{padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(34,211,238,.1);color:var(--text);font-size:.85rem;line-height:1.4}
+.ds-chat__notice p{margin:0 0 4px;color:var(--muted)}
+.ds-chat__notice-links{display:flex;flex-wrap:wrap;gap:8px 12px}
+.ds-chat__notice-links a,.ds-chat__notice-links button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--brand-2);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ds-chat__log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-padding-bottom:8px}
 .ds-chat__hello,.ds-chat__msg{max-width:100%;padding:10px 12px;border-radius:14px;font-size:.95rem;line-height:1.45}
 .ds-chat__hello{background:var(--bg-2);color:var(--muted);border:1px solid var(--line)}
@@ -24,7 +28,7 @@
 .ds-chat__msg--bot .ds-md code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--card-2);padding:.05em .3em;border-radius:6px}
 .ds-chat__msg--err{border-color:var(--err);color:var(--err)}
 .ds-chat__suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ds-chat__suggestions button{pointer-events:auto;margin:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.45em .8em;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-height:40px;text-align:left}
+.ds-chat__suggestions button{pointer-events:auto;margin:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.45em .8em;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-height:44px;text-align:left}
 .ds-chat__suggestions button:hover{border-color:var(--brand)}
 .ds-chat__lead{margin-top:10px}
 .ds-chat__form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card-2)}
