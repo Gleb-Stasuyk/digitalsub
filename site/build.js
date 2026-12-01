@@ -11,10 +11,11 @@ const SITE = 'https://digitalsub.ru';
 const P = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/pricing.json'), 'utf8'));
 const PR = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/projects.json'), 'utf8'));
 const SERVICES = require('./services');
+const { writeChatPrompt } = require('./chat-prompt');
 const part = (n) => fs.readFileSync(path.join(__dirname, 'partials', n + '.html'), 'utf8').replace(/\s+$/, '');
 const LASTMOD = new Date().toISOString().slice(0, 10);
 // Версия статики по содержимому: /assets/styles.css?v=<хеш> кэшируется браузером надолго (immutable), новый билд меняет адрес
-const ASSET_V = require('node:crypto').createHash('sha256').update(['styles.css', 'main.js', 'legacy-hash.js'].map((f) => fs.readFileSync(path.join(PUB, 'assets', f))).join('\n')).digest('hex').slice(0, 10);
+const ASSET_V = require('node:crypto').createHash('sha256').update(['styles.css', 'main.js', 'legacy-hash.js', 'chat.css', 'chat.js'].map((f) => fs.readFileSync(path.join(PUB, 'assets', f))).join('\n')).digest('hex').slice(0, 10);
 
 const nb = (n) => new Intl.NumberFormat('ru-RU').format(n).replace(/\s/g, '\u00a0');
 const rub = (n) => `${nb(n)}\u00a0₽`;
@@ -991,3 +992,5 @@ ${pages.map((p) => `  <url><loc>${SITE}${p.url}</loc><lastmod>${LASTMOD}</lastmo
 </urlset>
 `);
 console.log(`Собрано страниц: ${pages.length}\n` + pages.map((p) => `  ${p.url} -> public/${p.file}`).join('\n'));
+
+writeChatPrompt({ pricing: P, services: SERVICES, projects, faqHtml: part('faq'), outPath: path.join(__dirname, '..', 'lib', 'chat-prompt.txt'), tgUrl: TG_URL });

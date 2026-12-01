@@ -1,7 +1,7 @@
 'use strict';
 // DigitalSub — минимальный сервер без внешних зависимостей:
 // раздаёт статику из ./public, принимает заявки на POST /api/lead,
-// отправляет их в Telegram-бот администратора (lib/bot.js) и обслуживает веб-админку /admin (lib/admin.js).
+// консультант на POST /api/chat (DeepSeek), Telegram-бот (lib/bot.js) и веб-админка /admin (lib/admin.js).
 const http = require('node:http');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -23,6 +23,7 @@ const { createStore } = require('./lib/store');
 const { createBot } = require('./lib/bot');
 const { createAdmin } = require('./lib/admin');
 const { createAntispam } = require('./lib/antispam');
+const { createChat } = require('./lib/chat');
 const store = createStore(DATA_DIR);
 const spam = createAntispam(DATA_DIR);
 
@@ -95,7 +96,8 @@ async function readBody(req, max) {
 }
 
 const bot = TG_TOKEN ? createBot({ token: TG_TOKEN, adminChatId: TG_ADMIN, dataDir: DATA_DIR, store, apiBase: process.env.TELEGRAM_API_BASE || undefined }) : null;
-const admin = createAdmin({ password: ADMIN_PASSWORD, store, bot, clientIp, readBody, securityHeaders: { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' } });
+const chat = createChat({ dataDir: DATA_DIR, clientIp, readBody, promptPath: path.join(__dirname, 'lib', 'chat-prompt.txt') });
+const admin = createAdmin({ password: ADMIN_PASSWORD, store, bot, chats: chat, clientIp, readBody, securityHeaders: { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' } });
 
 async function handleLead(req, res) {
   const ip = clientIp(req);
@@ -239,6 +241,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/lead') {
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Method not allowed' });
       return await handleLead(req, res);
+    }
+    if (pathname === '/api/chat') {
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Method not allowed' });
+      return await chat.handle(req, res);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     return await serveStatic(req, res, pathname, search);

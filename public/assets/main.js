@@ -518,8 +518,66 @@
   const a = document.createElement('a'); a.href = '/privacy'; a.textContent = 'политике конфиденциальности';
   p.append('Сайт использует cookie и аналитику (Яндекс Метрика, Google Analytics). Подробнее — в ', a, '.');
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn--sm cookie__ok'; btn.textContent = 'Понятно';
-  btn.addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } box.remove(); });
+  btn.addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } box.remove(); window.dispatchEvent(new Event('ds-cookie-change')); });
   box.append(p, btn);
   const show = () => document.body.append(box);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+})();
+
+/* Предзаполнение заявки из консультанта (персональные данные только в форме) */
+(() => {
+  function applyPrefill(data) {
+    const form = document.getElementById('lead-form');
+    if (!form || !data) return false;
+    const msg = document.getElementById('f-message');
+    const sel = document.getElementById('f-product');
+    if (data.product && sel) {
+      if (![...sel.options].some((o) => o.value === data.product)) sel.add(new Option(data.product, data.product));
+      sel.value = data.product;
+    }
+    if (data.message && msg) {
+      const prefix = 'Запрос из чата консультанта:\n';
+      const body = String(data.message).slice(0, 1800);
+      if (!msg.value || msg.value.indexOf(body) === -1) msg.value = (msg.value ? msg.value + '\n\n' : '') + prefix + body;
+    }
+    return true;
+  }
+  function openLead(opts) {
+    const data = { product: (opts && opts.product) || '', message: (opts && opts.message) || '', at: Date.now() };
+    try { sessionStorage.setItem('ds_lead_prefill', JSON.stringify(data)); } catch (e) { /* ignore */ }
+    const lead = document.getElementById('lead');
+    if (lead) {
+      applyPrefill(data);
+      lead.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => { const n = document.getElementById('f-name'); if (n) n.focus({ preventScroll: true }); }, 400);
+      return;
+    }
+    location.href = '/#lead';
+  }
+  window.dsOpenLead = openLead;
+  try {
+    const raw = sessionStorage.getItem('ds_lead_prefill');
+    if (raw && document.getElementById('lead-form')) {
+      const data = JSON.parse(raw);
+      if (data && Date.now() - (data.at || 0) < 30 * 60e3) applyPrefill(data);
+      sessionStorage.removeItem('ds_lead_prefill');
+    }
+  } catch (e) { /* ignore */ }
+})();
+
+/* Консультант: стили и скрипт подгружаются после загрузки страницы, чтобы не мешать первому экрану */
+(() => {
+  if (/^\/admin/.test(location.pathname)) return;
+  const v = (/[?&]v=([0-9a-f]+)/.exec((document.querySelector('script[src*="main.js"]') || {}).src || '') || [])[1];
+  const q = v ? '?v=' + v : '';
+  const run = () => {
+    if (window.__dsChatBoot) return; window.__dsChatBoot = 1;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/chat.css' + q;
+    document.head.append(l);
+    const s = document.createElement('script'); s.src = '/assets/chat.js' + q; s.defer = true;
+    document.body.append(s);
+  };
+  const start = () => { if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 400); };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
 })();

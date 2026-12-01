@@ -37,3 +37,15 @@ tr[data-status=rejected]{opacity:.6}
 .noteform input{flex:1;min-width:120px;padding:5px 8px}
 .noteform button{padding:5px 10px}
 .del{background:transparent;border-color:#5a2a33;color:#ff8a8a;padding:4px 8px}
+
+.tabs{display:flex;gap:6px}
+.tab{background:transparent;border-color:#2c3658;color:#c7cde0}
+.tab.is-on{background:#6d5cff;border-color:#6d5cff;color:#fff}
+.chatlist{padding:0 20px 40px;display:grid;gap:12px}
+.chatcard{background:#182038;border:1px solid #222b48;border-radius:12px;padding:12px 14px}
+.chatcard summary{cursor:pointer;font-weight:600}
+.chatcard .muted{color:#97a0bd;font-size:12px;margin-top:4px}
+.chatthread{margin:12px 0 0;display:grid;gap:8px}
+.chatthread .m{padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.chatthread .m-user{background:#24304f}
+.chatthread .m-assistant{background:#152016;border:1px solid #234}
