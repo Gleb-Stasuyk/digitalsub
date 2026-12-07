@@ -114,7 +114,7 @@ const FOOTER = `  <footer class="footer">
       </nav>
       <nav class="footer__nav" aria-label="Разделы сайта">
         <p class="footer__title">Разделы</p>
-        <a href="/prices">Цены и калькулятор</a><a href="/dlya-biznesa">Для бизнеса по отраслям</a><a href="/keysy">Кейсы</a><a href="/solutions">Готовые решения</a><a href="/buyout">Выкуп и переуступка</a><a href="/faq">Вопросы</a><a href="/blog">Блог</a><a href="/#lead">Оставить заявку</a>
+        <a href="/prices">Цены и калькулятор</a><a href="/dlya-biznesa">Для бизнеса по отраслям</a><a href="/keysy">Кейсы</a><a href="/solutions">Готовые решения</a><a href="/buyout">Выкуп и переуступка</a><a href="/prototip">Бесплатный прототип</a><a href="/faq">Вопросы</a><a href="/blog">Блог</a><a href="/#lead">Оставить заявку</a>
       </nav>
       <nav class="footer__nav" aria-label="Информация">
         <p class="footer__title">Информация</p>
@@ -144,11 +144,12 @@ function crumbs(list) {
   return { html, json };
 }
 
-function pageHead({ crumbsHtml, eyebrow, h1, lead: leadText, points, actions }) {
+function pageHead({ crumbsHtml, eyebrow, h1, lead: leadText, points, actions, badge }) {
   return `    <section class="page-head">
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="container page-head__inner">
         ${crumbsHtml}
+        ${badge || ''}
         <p class="eyebrow">${eyebrow}</p>
         <h1>${h1}</h1>
         ${leadText ? `<p class="lead">${leadText}</p>` : ''}
@@ -264,7 +265,8 @@ function featurePriceFoot(b) {
 
 function productCards() {
   return `<div class="grid grid--3 products">
-${SERVICES.map((s) => { const b = baseById(s.base); return `          <article class="card feature${promoOf(b) ? ' feature--sale' : ''}">
+${SERVICES.map((s) => { const b = baseById(s.base); const proto = SITE_BASES.has(s.base); return `          <article class="card feature${promoOf(b) ? ' feature--sale' : ''}${proto ? ' feature--proto' : ''}">
+            ${proto ? protoBadge() : ''}
             <div class="feature__icon">${svg(s.icon)}</div>
             <h3><a class="feature__link" href="/services/${s.slug}">${s.short}</a></h3>
             <p>${s.card}</p>
@@ -387,10 +389,13 @@ const SITE_BASES = new Set(['landing', 'site', 'shop']);
 const DOMAIN_STAR = 'Бесплатный домен*';
 const domainNote = () => `<p class="note note--star">* домен стоимостью до 200 ₽ в год</p>`;
 
+function protoBadge(cls = 'plan__badge plan__badge--proto') {
+  return `<a class="${cls}" href="/prototip">Бесплатный прототип</a>`;
+}
 function protoBlock() {
   return `    <aside class="proto" role="note">
       <p class="proto__badge">Для сайтов — бесплатно</p>
-      <p>Прототип лендинга, многостраничного сайта или интернет-магазина делаем <b>до оплаты и до подписания договора</b>. Это ни к чему не обязывает: вы смотрите, как будет выглядеть сайт, и только потом решаете, заключать договор или нет. Для приложений прототип на этом этапе не делается.</p>
+      <p>Прототип лендинга, многостраничного сайта или интернет-магазина делаем <b>до оплаты и до подписания договора</b>. Это ни к чему не обязывает: вы смотрите, как будет выглядеть сайт, и только потом решаете, заключать договор или нет. Для приложений прототип на этом этапе не делается. <a href="/prototip">Как устроен бесплатный прототип →</a></p>
     </aside>`;
 }
 
@@ -458,8 +463,8 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
   const body = hero + '\n\n' + sections([how, part('remote'), homeWorks, what, tariffs, bo, lead()]);
   add('index.html', '/', layout({
     url: '/', active: 'home',
-    title: 'DigitalSub — сайты и приложения по подписке с правом выкупа',
-    desc: 'Сайт, магазин или приложение по подписке от 4 900 ₽/мес: без разовой оплаты разработки, хостинг и домен в платеже, запуск за 3–7 дней, право выкупа.',
+    title: 'Заказать сайт: сначала бесплатный прототип | DigitalSub',
+    desc: 'Заказать сайт: бесплатный прототип до договора, без отдельной оплаты разработки, запуск за 3–7 дней, от 4 900 ₽/мес при 36 месяцах.',
     ogDesc: 'Не платите за разработку — подпишитесь на готовый продукт для своего бизнеса. От 4 900 ₽/мес, первая версия сайта за 3–7 дней.',
     head: '  <meta name="yandex-verification" content="57df291596b35bf1" />\n  <meta name="keywords" content="сайт по подписке, сайт в рассрочку, разработка сайтов, CRM для бизнеса, онлайн-запись, веб-приложение, мобильное приложение Android, десктоп-приложение, выкуп сайта">\n  <script src="/assets/legacy-hash.js"></script>\n',
     jsonld: [
@@ -631,11 +636,64 @@ for (const p of projects) {
     jsonld: [c.json, faqLd(items)], body }), '0.7');
 }
 
+// Бесплатный прототип
+{
+  const c = crumbs([['/prototip', 'Бесплатный прототип']]);
+  const body = pageHead({
+    crumbsHtml: c.html,
+    eyebrow: 'Бесплатный прототип сайта',
+    h1: 'Сначала бесплатный прототип. <span class="grad">Потом решаете о договоре</span>',
+    lead: 'Для лендинга, многостраничного сайта и интернет-магазина готовим прототип до оплаты и до подписания договора. Это ни к чему не обязывает: вы смотрите, как будет выглядеть сайт, и только потом решаете, заключать договор или нет.',
+    actions: '<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="btn btn--ghost btn--lg" href="/prices#calc">Рассчитать стоимость</a>'
+  })
+    + '\n\n' + sections([`    <section class="section" id="what">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Что вы получаете</p><h2>Что входит в бесплатный прототип</h2><p class="section__sub">Прототип нужен, чтобы увидеть вид и состав будущего сайта до любых платежей. Мы не обещаем бесплатный готовый сайт и не берём оплату «за разработку» отдельно: разработка входит в подписку, если вы решите продолжить.</p></div>
+        <ul class="ticks ticks--lg">
+          <li>Показываем, как будет выглядеть лендинг, сайт или магазин, и согласовываем вид и состав.</li>
+          <li>Готовим прототип <b>до оплаты и до подписания договора</b> — это ни к чему не обязывает.</li>
+          <li>Если прототип не подойдёт, вы ни за что не платите и можете отказаться без договора.</li>
+          <li>Подробности заявки можно описать в форме ниже или написать в <a href="https://t.me/DigitalSubInfo" target="_blank" rel="noopener">Telegram</a>.</li>
+        </ul>
+      </div>
+    </section>`, `    <section class="section" id="services">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Для каких услуг</p><h2>Для сайтов — да, для приложений — нет</h2><p class="section__sub">Бесплатный прототип на этом этапе делаем только для трёх основ. Для приложений работу начинаем после договора и оплаты.</p></div>
+        <div class="grid grid--3">
+          <article class="card"><h3><a href="/services/landing">Лендинг и сайт-визитка</a></h3><p>Есть бесплатный прототип до договора. Запуск первой версии — за 3–7 дней, от 4&nbsp;900&nbsp;₽/мес при 36 месяцах.</p></article>
+          <article class="card"><h3><a href="/services/website">Многостраничный сайт</a></h3><p>Есть бесплатный прототип до договора. Запуск первой версии — за 3–7 дней.</p></article>
+          <article class="card"><h3><a href="/services/shop">Интернет-магазин</a></h3><p>Есть бесплатный прототип до договора. Запуск первой версии — за 3–7 дней. Цены магазина начинаются не с 4&nbsp;900&nbsp;₽: смотрите актуальный тариф на странице услуги и в калькуляторе.</p></article>
+        </div>
+        <div class="grid grid--3 stack-22">
+          <article class="card"><h3><a href="/services/web-app">Веб-приложение</a></h3><p>Бесплатного прототипа на этом этапе нет. Работу начинаем после договора и оплаты. Первая версия — за 3–7 дней.</p></article>
+          <article class="card"><h3><a href="/services/android">Android-приложение</a></h3><p>Бесплатного прототипа на этом этапе нет. Работу начинаем после договора и оплаты. Первая версия — до 30 дней.</p></article>
+          <article class="card"><h3><a href="/services/desktop">Программа для Windows</a></h3><p>Бесплатного прототипа на этом этапе нет. Работу начинаем после договора и оплаты. Первая версия — до 30 дней.</p></article>
+        </div>
+      </div>
+    </section>`, `    <section class="section" id="paid">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Что платно и когда</p><h2>После прототипа — подписка, не разовый счёт за разработку</h2></div>
+        <ol class="steps">
+          <li class="card step"><span class="step__num">01</span><h3>Прототип — бесплатно</h3><p>До оплаты и договора. Если не продолжаете, платить ничего не нужно.</p></li>
+          <li class="card step"><span class="step__num">02</span><h3>Договор и старт</h3><p>Если решаете заказать сайт, подписываем договор. На старте оплачиваются первый и последний месяц подписки.</p></li>
+          <li class="card step"><span class="step__num">03</span><h3>Запуск за 3–7 дней</h3><p>Первая версия сайта или магазина выходит за 3–7 дней после согласования и старта работ.</p></li>
+          <li class="card step"><span class="step__num">04</span><h3>Помесячно</h3><p>Дальше — ежемесячный платёж. Минимальный срок подписки — 12 месяцев. Цены «от 4&nbsp;900&nbsp;₽/мес» указаны при сроке 36 месяцев и относятся к лендингу, не к магазину.</p></li>
+          <li class="card step"><span class="step__num">05</span><h3>Выкуп или прекращение</h3><p>Позже можно <a href="/buyout">выкупить</a> продукт со скидкой за оплаченные месяцы или прекратить работу. Условия расторжения фиксируются в договоре до начала работ и до оплаты.</p></li>
+        </ol>
+        <p class="section__sub stack-28">Точную сумму посчитайте в <a href="/prices#calc">калькуляторе</a> или оставьте заявку — ответим в течение рабочего дня.</p>
+      </div>
+    </section>`, lead({ title: 'Получить бесплатный прототип', text: 'Расскажите о задаче — для лендинга, сайта или магазина подготовим прототип до оплаты и договора. Это ни к чему не обязывает.' })]);
+  add('prototip.html', '/prototip', layout({ url: '/prototip', active: '',
+    title: 'Бесплатный прототип сайта до договора | DigitalSub',
+    desc: 'Бесплатный прототип лендинга, сайта или интернет-магазина — до оплаты и договора, ни к чему не обязывает. Для приложений прототип на этом этапе не делается.',
+    jsonld: [c.json], body }), '0.9');
+}
+
 // Услуги: список
 {
   const c = crumbs([['/services', 'Услуги']]);
-  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Услуги', h1: 'Сайты и приложения <span class="grad">по подписке</span>',
-    lead: 'Шесть основ продукта — от лендинга до программы для Windows, включая <a href="/services/desktop">десктоп-приложение</a>. На странице каждой услуги — что входит, сроки, цена, модули и ответы на вопросы.' })
+  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Услуги', h1: 'Сначала бесплатный прототип. <span class="grad">Сайт без отдельной оплаты разработки</span>',
+    lead: 'Закажите лендинг, многостраничный сайт или интернет-магазин: сначала <a href="/prototip">бесплатный прототип</a> до оплаты и договора, затем запуск за 3–7 дней. От 4&nbsp;900&nbsp;₽/мес при 36 месяцах, на старте — первый и последний месяц, минимум 12 месяцев. Есть и веб-, Android- и <a href="/services/desktop">десктоп-приложения</a>: для них прототип на этом этапе не готовим, работу начинаем после договора и оплаты. На странице каждой услуги — что входит, сроки, цена и модули.' })
     + '\n\n' + sections([`    <section class="section" id="what">
       <div class="container">
         <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Шесть основ: от лендинга до программы для Windows</h2></div>
@@ -649,8 +707,8 @@ for (const p of projects) {
       </div>
     </section>`, part('how'), lead()]);
   add('services.html', '/services', layout({ url: '/services', active: 'services',
-    title: 'Разработка сайта по подписке — услуги DigitalSub',
-    desc: 'Сайт, магазин, веб-, Android- и десктоп-приложение по подписке от 4 900 ₽/мес: хостинг и поддержка в платеже, без разовой оплаты разработки, право выкупа.',
+    title: 'Заказать сайт или магазин: услуги DigitalSub',
+    desc: 'Заказать сайт, лендинг или магазин под ключ: бесплатный прототип до договора, без отдельной оплаты разработки, запуск за 3–7 дней, от 4 900 ₽/мес.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Услуги DigitalSub', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/services/${s.slug}`, name: s.name })) }], body }), '0.9');
 }
 
@@ -662,7 +720,7 @@ for (const s of SERVICES) {
   const url = `/services/${s.slug}`;
   const c = crumbs([['/services', 'Услуги'], [url, s.short]]);
   const buyoutEx = subCalc(b.id).buyout;
-  const head = pageHead({ crumbsHtml: c.html, eyebrow: s.short + ' · по подписке', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead,
+  const head = pageHead({ crumbsHtml: c.html, badge: SITE_BASES.has(s.base) ? protoBadge('proto-page-badge') : '', eyebrow: s.short + ' · по подписке', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead,
     points: [`<b>от <span data-base-price="${b.id}"${promoOf(b) ? ` data-regular-price="${b.price}" data-promo-price="${promoOf(b).price}" data-promo-until="${promoOf(b).until}"` : ""}>${rub(basePrice(b))}</span></b> в месяц`, `<b>${s.time}</b> до первой версии`, ...(SITE_BASES.has(s.base) ? ['<b>прототип бесплатно</b> до оплаты и договора'] : []), `<b>${P.startPayment.months} месяца</b> оплаты на старте`, '<b>право выкупа</b>'],
     actions: `<a class="btn btn--lg" href="#lead">Обсудить проект</a><a class="btn btn--ghost btn--lg" href="/prices?base=${b.id}#calc">Рассчитать стоимость</a>` });
   const inc = `    <section class="section" id="included">

@@ -78,7 +78,7 @@ p{margin:0 0 1em}
 .grid--4{grid-template-columns:repeat(4,1fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
 .card p{color:var(--muted)}
-.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px;counter-reset:s}
 .rsteps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media (max-width:1000px){.rsteps{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.rsteps{grid-template-columns:1fr}}
@@ -703,3 +703,12 @@ a.project__shot{display:block}
 .field--err input:focus,.field--err select:focus,.field--err textarea:focus{border-color:var(--err)}
 
 .section .svc-related a,.section .svc-related a:hover{text-decoration:none}
+
+.stack-22{margin-top:22px}
+.stack-28{margin-top:28px}
+
+.plan__badge--proto{z-index:2;text-decoration:none;color:#fff}
+.plan__badge--proto:hover{color:#fff;text-decoration:none;filter:brightness(1.08)}
+.feature--proto,.feature--proto.feature--sale{overflow:visible}
+.proto-page-badge{display:inline-flex;align-items:center;margin:0 0 14px;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;font-size:.95rem;font-weight:700;padding:.45em 1.05em;border-radius:999px;text-decoration:none;width:max-content;max-width:100%;position:relative;z-index:1}
+.proto-page-badge:hover{color:#fff;text-decoration:none;filter:brightness(1.08)}
