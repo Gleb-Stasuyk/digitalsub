@@ -1588,7 +1588,9 @@ for (const p of pages) {
   const f = path.join(PUB, p.file);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   // На страницах без формы заявки (политика, реквизиты, согласие) кнопки «Оставить заявку» ведут на форму главной
-  const html = p.html.includes('id="lead"') ? p.html : p.html.replace(/href="#lead"/g, 'href="/#lead"');
+  let html = p.html.includes('id="lead"') ? p.html : p.html.replace(/href="#lead"/g, 'href="/#lead"');
+  // Акцентный цвет в заголовках — только у цены: .grad с «₽» получает grad--price, остальные выделения в H1 — обычным цветом текста
+  html = html.replace(/class="grad">([^<]*₽[^<]*)</g, 'class="grad grad--price">$1<');
   fs.writeFileSync(f, html);
 }
 fs.writeFileSync(path.join(PUB, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

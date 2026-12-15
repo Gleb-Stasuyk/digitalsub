@@ -19,7 +19,8 @@ p{margin:0 0 1em}
 .container{width:min(1180px,100% - 40px);margin-inline:auto}
 .container--narrow{width:min(820px,100% - 40px)}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:100;background:#fff;color:#000;padding:8px 12px;border-radius:8px}
-.grad{color:var(--brand)}
+.grad{color:inherit}
+.grad--price{color:var(--brand)}
 .eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.8em}
 
 /* Buttons */
