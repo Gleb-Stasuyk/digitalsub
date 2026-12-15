@@ -411,12 +411,12 @@ function pkgCalc(baseId, modIds = [], months = REF.months) {
 function termTable(baseId, { modIds = [], caption = '' } = {}) {
   const rows = [...P.terms].sort((a, b) => b.months - a.months).map((t) => {
     const c = pkgCalc(baseId, modIds, t.months);
-    return `              <tr><th scope="row">${termWord(t.months)}${t.discount ? ` <small>(−${pct(t.discount)} на основу)</small>` : ''}</th><td class="compare__us">${rub(c.monthly)}/мес</td><td>${rub(c.start)}</td><td>${rub(c.total)}</td></tr>`;
+    return `              <tr><th scope="row">${termWord(t.months)}${t.discount ? ` <small>(−${pct(t.discount)} на основу)</small>` : ''}</th><td class="compare__us">${rub(c.monthly)}/мес</td><td>${rub(c.start)}</td></tr>`;
   }).join('\n');
   return `        <div class="table-wrap">
           <table class="compare price-terms">
             ${caption ? `<caption>${caption}</caption>` : ''}
-            <thead><tr><th scope="col">Срок подписки</th><th scope="col" class="compare__us">Платёж в месяц</th><th scope="col">На старте: первый и последний месяц</th><th scope="col">Всего за срок</th></tr></thead>
+            <thead><tr><th scope="col">Срок подписки</th><th scope="col" class="compare__us">Платёж в месяц</th><th scope="col">На старте: первый и последний месяц</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
