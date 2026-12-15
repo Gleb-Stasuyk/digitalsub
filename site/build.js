@@ -232,7 +232,7 @@ function layout({ url, title, desc, active, body, jsonld = [], head = '', ogTitl
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
   <link rel="canonical" href="${canon}">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="${robots}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -1408,13 +1408,12 @@ const ruDate = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${d
   const pts = [0, 6, 12, 18, 24, 30, 36].map((n) => [n, rnd(Math.max(P.buyout.multiplier * L - P.buyout.creditShare * mon * n, P.buyout.minMonths * L))]);
   const max = pts[0][1], W = 1200, H = 640, x0 = 90, base = 540, bw = 110, gap = (W - 2 * x0 - pts.length * bw) / (pts.length - 1);
   const txt = (x, y, t, size, fill, w = 400, a = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}">${t}</text>`;
-  const bars = pts.map(([n, v], i) => { const x = x0 + i * (bw + gap), h = Math.round((v / max) * 360); return `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="12" fill="url(#g)" opacity="${1 - i * 0.07}"/>` + txt(x + bw / 2, base - h - 14, nb(v).replace(/\u00a0/g, ' ') + ' ₽', 20, '#e8ecf7', 700) + txt(x + bw / 2, base + 34, n ? `${n} мес.` : 'старт', 20, '#9aa5c4'); }).join('\n');
+  const bars = pts.map(([n, v], i) => { const x = x0 + i * (bw + gap), h = Math.round((v / max) * 360); return `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="12" fill="#5b4ae8" opacity="${1 - i * 0.08}"/>` + txt(x + bw / 2, base - h - 14, nb(v).replace(/\u00a0/g, ' ') + ' ₽', 20, '#1a2233', 700) + txt(x + bw / 2, base + 34, n ? `${n} мес.` : 'старт', 20, '#566075'); }).join('\n');
   const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Цена выкупа лендинга по месяцам подписки на 36 месяцев" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d5dfc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-<rect width="${W}" height="${H}" rx="24" fill="#10172b"/>
-${txt(60, 76, 'Цена выкупа лендинга при подписке на 36 месяцев', 32, '#e8ecf7', 700, 'start')}
-${txt(60, 112, `Без учёта аванса за последний месяц. Минимум — ${P.buyout.minMonths} платежа без скидки (${nb(P.buyout.minMonths * L).replace(/\u00a0/g, ' ')} ₽)`, 20, '#9aa5c4', 400, 'start')}
-<line x1="60" y1="${base}" x2="${W - 60}" y2="${base}" stroke="#26304f" stroke-width="2"/>
+<rect width="${W}" height="${H}" rx="24" fill="#f6f7f9"/>
+${txt(60, 76, 'Цена выкупа лендинга при подписке на 36 месяцев', 32, '#1a2233', 700, 'start')}
+${txt(60, 112, `Без учёта аванса за последний месяц. Минимум — ${P.buyout.minMonths} платежа без скидки (${nb(P.buyout.minMonths * L).replace(/\u00a0/g, ' ')} ₽)`, 20, '#566075', 400, 'start')}
+<line x1="60" y1="${base}" x2="${W - 60}" y2="${base}" stroke="#d6dae2" stroke-width="2"/>
 ${bars}
 </svg>
 `;
