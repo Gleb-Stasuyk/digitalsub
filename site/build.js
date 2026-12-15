@@ -648,18 +648,6 @@ ${priceOverview()}
         </div>
       </div>
     </section>`;
-  const needSec = `    <section class="section" id="ot-vas">
-      <div class="container">
-          <div class="section__head"><h2>Что понадобится от вас</h2></div>
-          <div class="card"><ul class="ticks">
-            <li>Рассказать о бизнесе: услуги или товары, цены, чем вы отличаетесь</li>
-            <li>Фото работ, товаров или команды — если есть</li>
-            <li>Логотип и фирменные цвета — если есть</li>
-            <li>Контакты, адрес и часы работы</li>
-            <li>Посмотреть прототип и сказать, что поправить</li>
-          </ul><p>Встречаться не нужно: обсуждаем по телефону, видео или в ${TG_A}, договор подписывается онлайн.</p></div>
-      </div>
-    </section>`;
   const turnkey = `    <section class="section" id="pod-klyuch">
       <div class="container">
         <div class="section__head">
@@ -667,7 +655,7 @@ ${priceOverview()}
           <h2>Что входит в сайт под ключ</h2>
           <p class="section__sub">«Под ключ» — значит, вам не нужно искать отдельно дизайнера, верстальщика, хостинг и человека для правок. Мы делаем сайт, запускаем его и дальше обслуживаем.</p>
         </div>
-        <div>
+        <div class="grid grid--2">
           <div class="card"><h3>Что делаем мы</h3><ul class="ticks">
             <li>Структуру страниц и бесплатный прототип — до договора</li>
             <li>Дизайн и адаптивную вёрстку под телефоны и компьютеры</li>
@@ -677,6 +665,13 @@ ${priceOverview()}
             <li>Нефункциональные правки каждый месяц: 1 для лендинга, 2 для сайта и магазина</li>
             <li>Ответ на обращения в течение рабочего дня</li>
           </ul></div>
+          <div class="card"><h3>Что понадобится от вас</h3><ul class="ticks">
+            <li>Рассказать о бизнесе: услуги или товары, цены, чем вы отличаетесь</li>
+            <li>Фото работ, товаров или команды — если есть</li>
+            <li>Логотип и фирменные цвета — если есть</li>
+            <li>Контакты, адрес и часы работы</li>
+            <li>Посмотреть прототип и сказать, что поправить</li>
+          </ul><p>Встречаться не нужно: обсуждаем по телефону, видео или в ${TG_A}, договор подписывается онлайн.</p></div>
         </div>
       </div>
     </section>`;
@@ -757,7 +752,6 @@ ${priceOverview()}
 
   const how = part('how');
   const more = moreSection([
-    moreItemFromSection(needSec, { id: 'ot-vas' }),
     moreItemFromSection(costParts),
     moreItemFromSection(how, { id: 'how' }),
     moreItemFromSection(compare, { id: 'sravnenie' }),
