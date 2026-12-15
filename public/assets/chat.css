@@ -40,4 +40,11 @@
   .ds-chat{right:12px}
   .ds-chat__panel{width:min(100vw - 24px, 420px);height:min(62vh, 520px)}
 }
+@media (max-width:640px){
+  .ds-chat__toggle{width:48px;height:48px;min-width:48px;min-height:48px}
+  .ds-chat__toggle svg{width:22px;height:22px}
+  .ds-chat__badge{right:-6px;top:-7px;min-width:24px;height:19px;line-height:19px;font-size:10px;padding:0 5px}
+  .ds-chat__panel{bottom:60px}
+  .ds-chat.is-behind-cookie{visibility:hidden}
+}
 @media print{.ds-chat{display:none}}

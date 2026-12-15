@@ -137,12 +137,20 @@
       const fromBottom = vh - r.top;
       if (fromBottom > 0) bottom = Math.max(bottom, fromBottom + 12);
     };
-    gap(cta); gap(cookie);
+    // Телефон (до 640px): пока открыт cookie-баннер, кнопку чата прячем, чтобы она не висела над первым экраном;
+    // после закрытия баннера — сразу над нижней панелью «Оставить заявку / Telegram»
+    const phone = window.matchMedia('(max-width:640px)').matches;
+    const cookieOpen = !!(cookie && cookie.getBoundingClientRect().height > 0);
+    const hide = phone && cookieOpen && !root.classList.contains('is-open');
+    root.classList.toggle('is-behind-cookie', hide);
+    gap(cta);
+    if (!phone || !hide) gap(cookie);
     root.style.bottom = bottom + 'px';
   }
   place();
   window.addEventListener('resize', place);
   document.addEventListener('ds-cookie-change', place);
+  window.addEventListener('ds-cookie-change', place);
   const mo = new MutationObserver(place);
   mo.observe(document.body, { childList: true, subtree: true });
 
