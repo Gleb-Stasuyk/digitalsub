@@ -712,3 +712,12 @@ a.project__shot{display:block}
 .feature--proto,.feature--proto.feature--sale{overflow:visible}
 .proto-page-badge{display:inline-flex;align-items:center;margin:0 0 14px;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;font-size:.95rem;font-weight:700;padding:.45em 1.05em;border-radius:999px;text-decoration:none;width:max-content;max-width:100%;position:relative;z-index:1}
 .proto-page-badge:hover{color:#fff;text-decoration:none;filter:brightness(1.08)}
+/* Посадочные под рекламу: ссылка рядом с главной кнопкой, строка цен, таблицы цен по срокам */
+.hero__link{align-self:center;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.hero__link:hover{color:var(--text)}
+.hero__more{color:var(--muted);font-size:.95rem;margin:-10px 0 26px}
+a.mock__btn{display:block;color:#fff;text-decoration:none}
+.price-terms th small{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:4px}
+.price-terms td{white-space:nowrap}
+.svc-info + .teaser__actions,.table-wrap + .grid{margin-top:24px}
+@media (max-width:640px){.hero__actions .hero__link{width:100%;text-align:center}}
