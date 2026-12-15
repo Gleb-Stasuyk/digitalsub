@@ -761,3 +761,13 @@ a.mock__btn{display:block;color:#fff;text-decoration:none}
 .lp .card{padding:22px 24px}
 .lp .grid{gap:18px}
 .lp .price-terms th,.lp .price-terms td{padding-top:12px;padding-bottom:12px}
+/* Мобильный первый экран посадочных: короткий абзац и 2 главных чипса */
+.lead__short{display:none}
+@media (max-width:640px){
+  .lead--split .lead__full{display:none}
+  .lead--split .lead__short{display:inline}
+  .hero__points--m li:nth-child(n+3){display:none}
+  .lead--split{font-size:1rem;line-height:1.5}
+  .hero__points--m,.page-head .hero__points--m{gap:8px;margin:16px 0 20px}
+  .hero__points--m li{font-size:.84rem;padding:.42em .75em;white-space:nowrap}
+}

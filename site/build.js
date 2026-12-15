@@ -144,7 +144,9 @@ function crumbs(list) {
   return { html, json };
 }
 
-function pageHead({ crumbsHtml, eyebrow, h1, lead: leadText, points, actions, badge }) {
+// Абзац под H1: на телефоне (до 640px) показываем короткую версию, полный текст остаётся в HTML и на десктопе
+const splitLead = (full, short) => short ? `<p class="lead lead--split"><span class="lead__full">${full}</span><span class="lead__short">${short}</span></p>` : `<p class="lead">${full}</p>`;
+function pageHead({ crumbsHtml, eyebrow, h1, lead: leadText, leadShort, points, actions, badge }) {
   return `    <section class="page-head">
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="container page-head__inner">
@@ -152,8 +154,8 @@ function pageHead({ crumbsHtml, eyebrow, h1, lead: leadText, points, actions, ba
         ${badge || ''}
         <p class="eyebrow">${eyebrow}</p>
         <h1>${h1}</h1>
-        ${leadText ? `<p class="lead">${leadText}</p>` : ''}
-        ${points ? `<ul class="hero__points">${points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+        ${leadText ? splitLead(leadText, leadShort) : ''}
+        ${points ? `<ul class="hero__points${leadShort ? ' hero__points--m' : ''}">${points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
         ${actions ? `<div class="hero__actions">${actions}</div>` : ''}
       </div>
     </section>`;
@@ -511,8 +513,8 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
         <div class="hero__text">
           <p class="eyebrow">Сайт под ключ · понятная цена в месяц</p>
           <h1>Сайт под ключ <span class="grad">от ${rub(basePrice(L))} в&nbsp;месяц</span></h1>
-          <p class="lead">Делаем лендинги, многостраничные сайты и интернет-магазины под ключ: структура, дизайн, вёрстка под телефоны, формы заявок и запуск на вашем домене. Отдельного счёта за разработку нет — она входит в ежемесячный платёж вместе с хостингом, доменом, обновлениями и правками. Сначала вы смотрите <a href="/prototip">бесплатный прототип</a>, договор — только если он вам подошёл.</p>
-          <ul class="hero__points">
+          ${splitLead('Делаем лендинги, многостраничные сайты и интернет-магазины под ключ: структура, дизайн, вёрстка под телефоны, формы заявок и запуск на вашем домене. Отдельного счёта за разработку нет — она входит в ежемесячный платёж вместе с хостингом, доменом, обновлениями и правками. Сначала вы смотрите <a href="/prototip">бесплатный прототип</a>, договор — только если он вам подошёл.', 'Лендинги, сайты и магазины под ключ. Бесплатный прототип, оплата — помесячно.')}
+          <ul class="hero__points hero__points--m">
             <li><b>от ${rub(basePrice(L))}/мес</b></li>
             <li>На старте — <b>первый и последний месяц</b></li>
             <li>Минимальный срок — <b>12 месяцев</b></li>
@@ -971,7 +973,7 @@ for (const s of SERVICES) {
   const c = crumbs([['/services', 'Услуги'], [url, s.short]]);
   const buyoutEx = subCalc(b.id).buyout;
   const LP = s.landingPage || null; // расширенная посадочная под рекламу: цены по срокам, состав, этапы
-  const head = pageHead({ crumbsHtml: c.html, badge: SITE_BASES.has(s.base) ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · по подписке', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead,
+  const head = pageHead({ crumbsHtml: c.html, badge: SITE_BASES.has(s.base) ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · по подписке', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead, leadShort: LP && LP.leadShort,
     points: LP ? LP.points(subCalc) : [`<b>от <span data-base-price="${b.id}"${promoOf(b) ? ` data-regular-price="${b.price}" data-promo-price="${promoOf(b).price}" data-promo-until="${promoOf(b).until}"` : ""}>${rub(basePrice(b))}</span></b> в месяц`, `<b>${s.time}</b> до первой версии`, ...(SITE_BASES.has(s.base) ? ['<b>прототип бесплатно</b> до оплаты и договора'] : []), `<b>${P.startPayment.months} месяца</b> оплаты на старте`, '<b>право выкупа</b>'],
     actions: LP ? `<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` : `<a class="btn btn--lg" href="#lead">Обсудить проект</a><a class="btn btn--ghost btn--lg" href="/prices?base=${b.id}#calc">Рассчитать стоимость</a>` });
   const inc = `    <section class="section" id="included">
@@ -1108,7 +1110,7 @@ for (const n of NICHES) {
   const svc = SERVICES.find((s) => s.base === n.base);
   const sc = subCalc(n.base);
   const LP = n.landingPage || null; // расширенная посадочная под рекламу
-  const head = pageHead({ crumbsHtml: c.html, badge: LP && SITE_BASES.has(n.base) ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : `${n.short} · по подписке`, h1: `${n.h1} <span class="grad">${n.h1grad}</span>`, lead: n.lead,
+  const head = pageHead({ crumbsHtml: c.html, badge: LP && SITE_BASES.has(n.base) ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : `${n.short} · по подписке`, h1: `${n.h1} <span class="grad">${n.h1grad}</span>`, lead: n.lead, leadShort: LP && LP.leadShort,
     points: LP ? LP.points : [`<b>от <span data-base-price="${b.id}"${promoOf(b) ? ` data-regular-price="${b.price}" data-promo-price="${promoOf(b).price}" data-promo-until="${promoOf(b).until}"` : ""}>${rub(basePrice(b))}</span></b> в месяц`, `<b>${svc ? svc.time : '3–7 дней'}</b> до первой версии`, `<b>${P.startPayment.months} месяца</b> оплаты на старте`, '<b>право выкупа</b>'],
     actions: LP ? `<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` : `<a class="btn btn--lg" href="#lead">Обсудить проект</a><a class="btn btn--ghost btn--lg" href="/prices?base=${b.id}#calc">Рассчитать стоимость</a>` });
   const pains = `    <section class="section" id="tasks">
