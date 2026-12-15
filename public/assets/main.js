@@ -449,6 +449,10 @@
       el.textContent = `${m.once ? '' : '+'}${m.from ? 'от ' : ''}${fmt(m.price, cur)}${m.once ? ' разово' : '/мес'}${m.qty ? ` за ${m.qty.short || unit1(m.qty.unit)}` : ''}`;
     });
   }
+  // Тексты с акцией: после даты окончания (по Москве) прячем вариант «по акции» и показываем обычную цену
+  const today = mskYmd();
+  $$('.promo-on[data-promo-until]').forEach((el) => { if (today > el.dataset.promoUntil) el.remove(); });
+  $$('.promo-off[data-promo-until]').forEach((el) => { if (today > el.dataset.promoUntil) el.hidden = false; });
   const needCalc = !!$('#calc-bases'), needPrices = !!$('[data-base-price],[data-mod-price]');
   if (needCalc || needPrices) fetch('/assets/pricing.json', { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -516,7 +520,13 @@
   box.className = 'cookie'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Уведомление о cookie');
   const p = document.createElement('p'); p.className = 'cookie__text';
   const a = document.createElement('a'); a.href = '/privacy'; a.textContent = 'политике конфиденциальности';
-  p.append('Сайт использует cookie и аналитику (Яндекс Метрика, Google Analytics). Подробнее — в ', a, '.');
+  // На телефоне — короткий вариант в одну-две строки (полный скрыт через CSS)
+  const full = document.createElement('span'); full.className = 'cookie__full';
+  full.append('Сайт использует cookie и аналитику (Яндекс Метрика, Google Analytics). Подробнее — в ', a, '.');
+  const short = document.createElement('span'); short.className = 'cookie__short';
+  const a2 = document.createElement('a'); a2.href = '/privacy'; a2.textContent = 'подробнее';
+  short.append('Используем cookie и аналитику (Метрика, GA) — ', a2, '.');
+  p.append(full, short);
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn--sm cookie__ok'; btn.textContent = 'Понятно';
   btn.addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } box.remove(); window.dispatchEvent(new Event('ds-cookie-change')); });
   box.append(p, btn);

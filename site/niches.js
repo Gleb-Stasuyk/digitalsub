@@ -74,7 +74,7 @@ module.exports = ({ p, m, buyout12, start }) => [
     ],
   },
   {
-    slug: 'mobilnoe-prilozhenie', query: 'мобильное приложение для бизнеса',
+    slug: 'mobilnoe-prilozhenie', priceBases: ['android', 'webapp'], query: 'мобильное приложение для бизнеса',
     base: 'android', alt: 'webapp', product: 'Мобильное приложение Android', niche: 'мобильное приложение для бизнеса',
     short: 'Мобильное приложение', card: 'Android-приложение для клиентов: заказы, запись, бонусы, push-уведомления.',
     title: `Приложение для бизнеса по подписке от ${p('android')}/мес | DigitalSub`,
@@ -99,7 +99,7 @@ module.exports = ({ p, m, buyout12, start }) => [
     ],
   },
   {
-    slug: 'remont-i-stroitelstvo', query: 'сайт для строительной компании',
+    slug: 'remont-i-stroitelstvo', fromBase: 'landing', priceBases: ['landing', 'site'], query: 'сайт для строительной компании',
     base: 'site', alt: 'landing', product: 'Многостраничный сайт', niche: 'ремонт и строительство',
     short: 'Ремонт и строительство', card: 'Услуги и цены за м², портфолио объектов, заявка на замер.',
     title: `Сайт для ремонта и строительства от ${p('landing')}/мес | DigitalSub`,
@@ -124,7 +124,7 @@ module.exports = ({ p, m, buyout12, start }) => [
     ],
   },
   {
-    slug: 'restoran-i-dostavka', query: 'сайт для ресторана с доставкой',
+    slug: 'restoran-i-dostavka', priceBases: ['shop'], query: 'сайт для ресторана с доставкой',
     base: 'shop', alt: 'landing', product: 'Интернет-магазин', niche: 'ресторан, кафе, доставка еды',
     short: 'Ресторан и доставка', card: 'Меню с корзиной, онлайн-оплата, заказы в Telegram, бронь стола.',
     title: `Сайт ресторана и доставки по подписке от ${p('shop')}/мес | DigitalSub`,

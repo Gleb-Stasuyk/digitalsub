@@ -771,3 +771,77 @@ a.mock__btn{display:block;color:#fff;text-decoration:none}
   .hero__points--m,.page-head .hero__points--m{gap:8px;margin:16px 0 20px}
   .hero__points--m li{font-size:.84rem;padding:.42em .75em;white-space:nowrap}
 }
+/* Cookie-баннер на телефоне: одна-две строки и маленькая кнопка, не закрывает первый экран */
+.cookie__short{display:none}
+@media (max-width:640px){
+  .cookie{left:8px;right:8px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px;border-radius:12px}
+  .cookie__full{display:none}
+  .cookie__short{display:inline}
+  .cookie__text{font-size:.8rem;line-height:1.35}
+  .cookie__ok{min-height:34px;padding:6px 12px;font-size:.82rem}
+}
+/* Телефон: компактные общие блоки (3 шага, форма заявки, подвал), чтобы страница была около 5 экранов */
+@media (max-width:640px){
+  .steps--3{gap:10px}
+  .steps--3 .step,.lp .steps--3 .step{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:14px 16px}
+  .steps--3 .step__num{grid-row:span 2;font-size:1.15rem;margin:0}
+  .steps--3 .step h3{font-size:1rem;margin:0 0 4px}
+  .steps--3 .step p{font-size:.9rem;line-height:1.45}
+  .lp .section__head h2{font-size:1.45rem}
+  .lp .section__sub{font-size:.95rem}
+  .lp .lead-box{gap:18px}
+  .lp .lead-box__text>p{font-size:.95rem;margin:8px 0}
+  .lp .lead-box__text .ticks{margin:8px 0}
+  .lp .form{gap:10px;padding:18px 16px}
+  .lp .field{gap:4px}
+  .lp .field label{font-size:.85rem}
+  .lp .field input,.lp .field select{min-height:42px;padding:.6em .8em}
+  .lp .field textarea{min-height:64px;height:64px}
+  .lp .check{font-size:.8rem}
+  .footer{padding:28px 0 calc(84px + env(safe-area-inset-bottom,0px))}
+  .footer__inner,.footer__inner[class]{grid-template-columns:1fr 1fr;gap:14px 16px}
+  .footer__inner>div:first-child{grid-column:1/-1}
+  .footer__nav{gap:4px}
+  .footer__nav a{font-size:.84rem;line-height:1.5}
+  .footer__tag{margin-top:6px;font-size:.85rem}
+  .footer__copy{font-size:.78rem}
+}
+.ticks--cols{columns:2;column-gap:32px}
+.ticks--cols li{break-inside:avoid}
+@media (max-width:640px){
+  .ticks--cols{columns:1}
+  .lp .section,.lp .section.section--alt{padding:34px 0}
+  .lp .section__head{margin-bottom:18px}
+  .lp .lead-box__text .ticks{display:none}
+  .lp .compare:not(.price-terms--wide){min-width:0}
+  .lp .price-terms:not(.price-terms--wide) th,.lp .price-terms:not(.price-terms--wide) td{padding:10px 10px;font-size:.88rem;white-space:normal}
+  .lp .table-wrap + .note,.lp .note{font-size:.85rem}
+}
+@media (max-width:640px){
+  /* карточка цен справа на главной повторяет таблицу цен ниже — на телефоне не показываем */
+  .hero__card{display:none}
+  .hero{padding:36px 0 28px}
+  .lp .products{grid-template-columns:1fr 1fr;gap:10px}
+  .lp .products .feature{padding:14px 12px}
+  .lp .products .feature__icon{display:none}
+  .lp .products .feature h3{font-size:.98rem;margin:0 0 6px}
+  .lp .products .feature p{font-size:.82rem;line-height:1.4}
+  .lp .products .feature__foot{flex-direction:column;align-items:flex-start;gap:4px;font-size:.85rem}
+  .lp .products .feature__more{display:none}
+  .lp #stranicy .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .lp #stranicy .card{padding:14px 12px}
+  .lp #stranicy .card h3{font-size:.98rem;margin:0 0 6px}
+  .lp #stranicy .card p{font-size:.82rem;line-height:1.4}
+}
+@media (max-width:640px){
+  .lp .products .plan__badge{position:static;display:inline-block;align-self:flex-start;margin:0 0 6px;font-size:.66rem;padding:3px 8px;transform:none}
+  /* широкие таблицы цен на телефоне: оставляем «при 36 мес.» и «старт», остальные столбцы — в HTML и на десктопе */
+  .lp .price-terms--wide{min-width:0}
+  .lp .price-terms--wide th:nth-child(3),.lp .price-terms--wide td:nth-child(3),.lp .price-terms--wide th:nth-child(5),.lp .price-terms--wide td:nth-child(5){display:none}
+  .lp .price-terms--wide th,.lp .price-terms--wide td{padding:10px 10px;font-size:.88rem;white-space:normal}
+}
+@media (max-width:640px){
+  .lp .price-terms td{white-space:nowrap}
+  .lp .price-terms tbody th{width:50%}
+  .lp .price-terms th small{font-size:.76rem;line-height:1.35}
+}

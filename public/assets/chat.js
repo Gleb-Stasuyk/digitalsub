@@ -137,11 +137,11 @@
       const fromBottom = vh - r.top;
       if (fromBottom > 0) bottom = Math.max(bottom, fromBottom + 12);
     };
-    // Телефон (до 640px): пока открыт cookie-баннер, кнопку чата прячем, чтобы она не висела над первым экраном;
-    // после закрытия баннера — сразу над нижней панелью «Оставить заявку / Telegram»
+    // Телефон (до 640px): кнопка чата — над нижней панелью «Оставить заявку / Telegram» или над cookie-баннером
     const phone = window.matchMedia('(max-width:640px)').matches;
     const cookieOpen = !!(cookie && cookie.getBoundingClientRect().height > 0);
-    const hide = phone && cookieOpen && !root.classList.contains('is-open');
+    // компактный баннер (до 80px) не мешает — кнопка встаёт над ним; высокий баннер — прячем кнопку, пока он открыт
+    const hide = phone && cookieOpen && cookie.getBoundingClientRect().height > 80 && !root.classList.contains('is-open');
     root.classList.toggle('is-behind-cookie', hide);
     gap(cta);
     if (!phone || !hide) gap(cookie);
