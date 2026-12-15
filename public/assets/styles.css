@@ -721,3 +721,43 @@ a.mock__btn{display:block;color:#fff;text-decoration:none}
 .price-terms td{white-space:nowrap}
 .svc-info + .teaser__actions,.table-wrap + .grid{margin-top:24px}
 @media (max-width:640px){.hero__actions .hero__link{width:100%;text-align:center}}
+/* Компактные посадочные: основной поток + «Подробнее» в details */
+.lp .section{padding:48px 0}
+.lp .section__head{margin-bottom:24px}
+.lp .section__head h2{margin-bottom:8px}
+.lp .field textarea{min-height:76px;height:84px}
+.lp .form{grid-template-columns:1fr 1fr;gap:14px}
+.lp .form>*{grid-column:1/-1}
+.lp .form>.field:nth-child(2),.lp .form>.field:nth-child(3){grid-column:auto}
+.lp .lead-box{gap:40px}
+.steps--3{grid-template-columns:repeat(3,1fr);gap:18px}
+.steps--3 .step{padding:20px 22px}
+.steps--3 .step__num{font-size:1.3rem;margin-bottom:6px}
+.steps--3 .step h3{margin:0 0 6px}
+.steps--3 .step p{margin:0}
+.more{display:grid;gap:8px}
+.more__item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 24px;transition:border-color .15s}
+.more__item[open]{border-color:#3d4a75}
+.more__item>summary{cursor:pointer;list-style:none;padding:15px 40px 15px 0;position:relative}
+.more__item>summary::-webkit-details-marker{display:none}
+.more__item>summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.7rem;line-height:1;color:var(--brand-2);transition:transform .2s}
+.more__item[open]>summary::after{transform:translateY(-50%) rotate(45deg)}
+.more__item>summary:hover .more__h{color:var(--brand-2)}
+.more__h{margin:0;font-size:1.05rem;font-weight:700;transition:color .15s}
+.more__body{padding:4px 0 26px}
+.more__sub{color:var(--muted);margin:0 0 20px;max-width:760px}
+.more__body .card{background:rgba(255,255,255,.03)}
+.more__body .faq{max-width:none}
+.more__body .faq details{background:rgba(255,255,255,.03)}
+.more__body .buyout{padding:0}
+@media (max-width:760px){
+  .lp .section{padding:40px 0}
+  .lp .form>.field:nth-child(2),.lp .form>.field:nth-child(3){grid-column:1/-1}
+  .steps--3{grid-template-columns:1fr}
+  .more__item{padding:0 18px}
+  .more__h{font-size:1.02rem}
+}
+.hero{padding:64px 0 60px}
+.lp .card{padding:22px 24px}
+.lp .grid{gap:18px}
+.lp .price-terms th,.lp .price-terms td{padding-top:12px;padding-bottom:12px}

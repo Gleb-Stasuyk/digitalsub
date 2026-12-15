@@ -442,6 +442,60 @@ ${rows}
 }
 const protoCta = (second = '') => `<div class="teaser__actions"><a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a>${second}</div>`;
 
+/* ---------- Компактные посадочные: основной поток (4–5 экранов) + свёрнутые подробности в <details> ---------- */
+// Превращает готовую секцию в пункт «Подробнее»: заголовок h2 → summary, подзаголовок и содержимое → тело
+function moreItemFromSection(h, { title = '', id = '' } = {}) {
+  const m = h.match(/<section[^>]*>\s*<div class="container([^"]*)">([\s\S]*)<\/div>\s*<\/section>\s*$/);
+  if (!m) throw new Error('moreItemFromSection: ожидалась секция');
+  let inner = m[2];
+  let t = title, sub = '';
+  const head = inner.match(/<div class="section__head">([\s\S]*?)<\/div>/);
+  if (head) {
+    const h2 = head[1].match(/<h2>([\s\S]*?)<\/h2>/);
+    if (!t && h2) t = h2[1];
+    const sp = head[1].match(/<p class="section__sub">([\s\S]*?)<\/p>/);
+    if (sp) sub = `<p class="more__sub">${sp[1]}</p>`;
+    inner = inner.replace(head[0], '');
+  }
+  if (!t) {
+    const h2 = inner.match(/<h2>([\s\S]*?)<\/h2>/);
+    if (h2) { t = h2[1]; inner = inner.replace(h2[0], ''); }
+  }
+  const cls = m[1].trim();
+  return [t, sub + (cls ? `<div class="${cls}">${inner}</div>` : inner), id];
+}
+function moreSection(items, { title, sub = '', faq = null, faqTitle = 'Частые вопросы' } = {}) {
+  const det = items.filter(Boolean).map(([t, body, id]) => `          <details class="more__item"${id ? ` id="${id}"` : ''}><summary><h3 class="more__h">${t}</h3></summary><div class="more__body">${body}</div></details>`);
+  if (faq) det.push(`          <details class="more__item" id="faq"><summary><h3 class="more__h">${faqTitle}</h3></summary><div class="more__body"><div class="faq">
+${faq.map(([q, a]) => `              <details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+            </div></div></details>`);
+  return `    <section class="section" id="podrobnee">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Подробнее</p><h2>${title}</h2>${sub ? `<p class="section__sub">${sub}</p>` : ''}</div>
+        <div class="more">
+${det.join('\n')}
+        </div>
+      </div>
+    </section>`;
+}
+// «Как работаем» в 3 шага
+function steps3(title, items) {
+  return `    <section class="section" id="kak-rabotaem">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Как работаем</p><h2>${title}</h2></div>
+        <ol class="steps steps--3">
+${items.map(([t, x], i) => `          <li class="card step"><span class="step__num">${String(i + 1).padStart(2, '0')}</span><h3>${t}</h3><p>${x}</p></li>`).join('\n')}
+        </ol>
+      </div>
+    </section>`;
+}
+const STEPS3 = (time = '3–7 дней') => [
+  ['Бесплатный прототип', 'Оставляете заявку — показываем структуру и вид будущего сайта до оплаты и договора. Не подошёл — ничего не платите.'],
+  ['Договор и старт', 'Фиксируем тариф, срок и цену выкупа в договоре. Оплачиваются первый и последний месяц подписки, минимальный срок — 12 месяцев.'],
+  [`Запуск за ${time}`, 'Собираем первую версию, вносим правки и запускаем на вашем домене. Дальше — хостинг, обновления и правки в рамках тарифа.'],
+];
+const lpWrap = (h) => `    <div class="lp">\n${h}\n    </div>`;
+
 const pages = [];
 const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url, html, prio, freq });
 
@@ -459,12 +513,11 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
           <h1>Сайт под ключ <span class="grad">от ${rub(basePrice(L))} в&nbsp;месяц</span></h1>
           <p class="lead">Делаем лендинги, многостраничные сайты и интернет-магазины под ключ: структура, дизайн, вёрстка под телефоны, формы заявок и запуск на вашем домене. Отдельного счёта за разработку нет — она входит в ежемесячный платёж вместе с хостингом, доменом, обновлениями и правками. Сначала вы смотрите <a href="/prototip">бесплатный прототип</a>, договор — только если он вам подошёл.</p>
           <ul class="hero__points">
-            <li>Лендинг: <b>${nb(l12.monthly)} / ${nb(l24.monthly)} / ${nb(l36.monthly)}&nbsp;₽/мес</b> при 12 / 24 / 36 мес.</li>
+            <li><b>от ${rub(basePrice(L))}/мес</b></li>
             <li>На старте — <b>первый и последний месяц</b></li>
             <li>Минимальный срок — <b>12 месяцев</b></li>
             <li>Запуск сайта — <b>3–7 дней</b></li>
           </ul>
-          <p class="hero__more">Многостраничный сайт — от ${fromP('site')}/мес, интернет-магазин — от ${fromP('shop')}/мес${shopPromo ? ` (по акции до ${untilRu(shopPromo.until)})` : ''}, веб-приложение — от ${fromP('webapp')}/мес, Android-приложение — от ${fromP('android')}/мес. Цены «от» — при подписке на ${REF.months} месяцев. <a href="#ceny">Все цены</a></p>
           <div class="hero__actions">
             <a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a>
             <a class="hero__link" href="/prices#calc">Посчитать цену своего сайта →</a>
@@ -472,12 +525,13 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
         </div>
         <div class="hero__card">
           <div class="mock">
-            <div class="mock__bar"><i></i><i></i><i></i><span>Лендинг под ключ — сколько стоит</span></div>
+            <div class="mock__bar"><i></i><i></i><i></i><span>Сайт под ключ — сколько стоит</span></div>
             <div class="mock__body">
-              <div class="mock__row"><span class="mock__label">Подписка на 36 месяцев</span><span class="mock__val">${rub(l36.monthly)}/мес</span></div>
-              <div class="mock__row"><span class="mock__label">На 24 месяца</span><span class="mock__val">${rub(l24.monthly)}/мес</span></div>
-              <div class="mock__row"><span class="mock__label">На 12 месяцев</span><span class="mock__val">${rub(l12.monthly)}/мес</span></div>
-              <div class="mock__row"><span class="mock__label">На старте при 36 мес.</span><span class="mock__val">${rub(l36.start)}</span></div>
+              <div class="mock__row"><span class="mock__label">Лендинг</span><span class="mock__val">от ${fromP('landing')}/мес</span></div>
+              <div class="mock__row"><span class="mock__label">Многостраничный сайт</span><span class="mock__val">от ${fromP('site')}/мес</span></div>
+              <div class="mock__row"><span class="mock__label">Интернет-магазин${shopPromo ? ` <small>по акции до ${untilRu(shopPromo.until)}</small>` : ''}</span><span class="mock__val">от ${fromP('shop')}/мес</span></div>
+              <div class="mock__row"><span class="mock__label">Веб-приложение</span><span class="mock__val">от ${fromP('webapp')}/мес</span></div>
+              <div class="mock__row"><span class="mock__label">Android-приложение</span><span class="mock__val">от ${fromP('android')}/мес</span></div>
               <div class="mock__row"><span class="mock__label">Хостинг, домен, правки</span><span class="pill">Включены</span></div>
               <div class="mock__row"><span class="mock__label">Прототип до договора</span><span class="pill pill--ok">Бесплатно</span></div>
               <a class="mock__btn" href="#lead">Получить бесплатный прототип</a>
@@ -495,6 +549,14 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
           <p class="section__sub">Цена — это ежемесячный платёж за готовый работающий сайт. В него уже входят разработка, хостинг, SSL, домен стоимостью до 200&nbsp;₽ в год, резервные копии, обновления и нефункциональные правки. Цены «от» — за основу без дополнительных модулей.</p>
         </div>
 ${priceOverview()}
+        <p class="note">Цены «от» — при подписке на ${REF.months} месяцев, за основу без модулей. На старте оплачиваются первый и последний месяц, минимальный срок — 12 месяцев.</p>
+        ${protoCta('<a class="btn btn--ghost btn--lg" href="/prices#calc">Открыть калькулятор</a>')}
+      </div>
+    </section>`;
+
+  const costParts = `    <section class="section" id="iz-chego-cena">
+      <div class="container">
+        <div class="section__head"><h2>Из чего складывается цена сайта</h2></div>
         <div class="grid grid--3 svc-info">
           <div class="card"><h3>От чего зависит цена</h3><ul class="ticks">
             <li>Тип сайта: лендинг, сайт на 5 страниц, магазин или приложение</li>
@@ -504,10 +566,8 @@ ${priceOverview()}
           <div class="card"><h3>Что оплачивается на старте</h3><p>Первый и последний месяц подписки. Для лендинга это ${rub(l36.start)} при подписке на 36 месяцев и ${rub(l12.start)} при 12 месяцах. Дальше — ежемесячно, минимальный срок — 12 месяцев. Прототип делаем до оплаты.</p></div>
           <div class="card"><h3>Что оплачивается отдельно</h3><p>Новые функции сверх тарифа — пакетом часов или по оценке, которую называем заранее. Рекламный бюджет в Яндекс Директе или VK — напрямую площадке. Тексты для блога и продвижение в поиске — модулями, если они нужны.</p></div>
         </div>
-        ${protoCta('<a class="btn btn--ghost btn--lg" href="/prices#calc">Открыть калькулятор</a>')}
       </div>
     </section>`;
-
   const turnkey = `    <section class="section" id="pod-klyuch">
       <div class="container">
         <div class="section__head">
@@ -611,7 +671,16 @@ ${priceOverview()}
   ];
 
   const how = part('how');
-  const body = hero + '\n\n' + sections([prices, how, turnkey, compare, homeWorks, trust, bo, faqBlock(homeFaq, { id: 'faq', title: 'Вопросы о цене и запуске сайта' }), lead({ title: 'Получите бесплатный прототип', text: 'Расскажите, какой сайт нужен — ответим в течение рабочего дня, уточним детали и подготовим прототип. Это бесплатно и ни к чему не обязывает.' })]);
+  const more = moreSection([
+    moreItemFromSection(costParts),
+    moreItemFromSection(how, { id: 'how' }),
+    moreItemFromSection(compare, { id: 'sravnenie' }),
+    moreItemFromSection(homeWorks, { id: 'works' }),
+    moreItemFromSection(trust, { id: 'doverie' }),
+    moreItemFromSection(bo, { id: 'buyout-teaser' }),
+    moreItemFromSection(part('remote'), { id: 'remote' }),
+  ], { title: 'Подробно о сайте под ключ', faq: homeFaq, faqTitle: 'Вопросы о цене и запуске сайта' });
+  const body = hero + '\n\n' + lpWrap(sections([turnkey, prices, steps3('Три шага до работающего сайта', STEPS3()), more, lead({ title: 'Получите бесплатный прототип', text: 'Расскажите, какой сайт нужен — ответим в течение рабочего дня, уточним детали и подготовим прототип. Это бесплатно и ни к чему не обязывает.' })]));
   add('index.html', '/', layout({
     url: '/', active: 'home',
     title: `Сайт под ключ от ${nb(basePrice(L))} ₽/мес — цена и бесплатный прототип | DigitalSub`,
@@ -908,7 +977,7 @@ for (const s of SERVICES) {
   const inc = `    <section class="section" id="included">
       <div class="container">
         <div class="section__head"><p class="eyebrow">Что входит</p><h2>${LP ? LP.incTitle : `${s.name}: что вы получаете`}</h2></div>
-        ${SITE_BASES.has(s.base) ? protoBlock() : ''}
+        ${SITE_BASES.has(s.base) && !LP ? protoBlock() : ''}
         <div class="grid grid--3 svc-info">
           <div class="card"><h3>В подписке</h3><ul class="ticks">${s.included.map((x) => `<li>${x}</li>`).join('')}</ul></div>
           <div class="card"><h3>Кому подходит</h3><p>${s.forWhom}</p><ul class="ticks">${s.forList.map((x) => `<li>${x}</li>`).join('')}</ul></div>
@@ -942,7 +1011,16 @@ ${s.modules.map((id) => { const m = modById(id); return `          <div class="c
   const leadBox = LP
     ? lead({ product: s.product, title: 'Получите бесплатный прототип', text: `Расскажите о задаче — ответим в течение рабочего дня и подготовим прототип до оплаты и договора. В заявке уже выбрано: «${s.short}».` })
     : lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` });
-  const body = head + '\n\n' + sections([inc, ...lpSecs, works, mods, relatedServices(s), faq, leadBox].filter(Boolean));
+  const body = LP
+    ? head + '\n\n' + lpWrap(sections([inc, lpSecs[0], steps3(LP.stepsTitle, STEPS3(s.time)), moreSection([
+        ['Как устроен бесплатный прототип', protoBlock(), 'prototip'],
+        moreItemFromSection(lpSecs[1], { id: 'sostav' }),
+        moreItemFromSection(lpSecs[2], { id: 'etapy' }),
+        works ? moreItemFromSection(works, { id: 'works' }) : null,
+        moreItemFromSection(mods, { id: 'modules' }),
+        moreItemFromSection(relatedServices(s), { id: 'related-services' }),
+      ], { title: LP.moreTitle, faq: s.faq, faqTitle: LP.faqTitle }), leadBox]))
+    : head + '\n\n' + sections([inc, ...lpSecs, works, mods, relatedServices(s), faq, leadBox].filter(Boolean));
   const service = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.serviceType, description: s.desc, url: SITE + url, areaServed: 'RU', provider: ORG,
     offers: { ...offerPrice(b), url: SITE + url } };
   add(`services/${s.slug}.html`, url, layout({ url, active: 'svc-' + s.slug, title: s.title, desc: s.desc, jsonld: [c.json, service, faqLd(s.faq)], body }), '0.9');
@@ -1081,8 +1159,20 @@ ${projectCard(rel)}
   const leadBox = LP
     ? lead({ product: n.product, niche: n.niche, title: 'Получите бесплатный прототип', text: `Расскажите о салоне — ответим в течение рабочего дня и подготовим прототип сайта до оплаты и договора. Сфера «${n.niche}» уже указана в заявке.` })
     : lead({ product: n.product, niche: n.niche, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. Сфера «${n.niche}» уже указана в заявке.` });
-  const list = LP ? [pains, ...nicheLpSections(n, LP).slice(0, 2), plan, ...nicheLpSections(n, LP).slice(2), mods, related, faq, leadBox] : [pains, plan, mods, related, faq, leadBox];
-  const body = head + '\n\n' + sections(list.filter(Boolean));
+  let body;
+  if (LP) {
+    const [pagesSec, scenSec, pkgSec, prepSec] = nicheLpSections(n, LP);
+    body = head + '\n\n' + lpWrap(sections([pagesSec, pkgSec, steps3(LP.stepsTitle, STEPS3()), moreSection([
+      moreItemFromSection(pains, { id: 'tasks' }),
+      moreItemFromSection(scenSec, { id: 'scenarii' }),
+      moreItemFromSection(plan, { id: 'included' }),
+      moreItemFromSection(prepSec, { id: 'podgotovka' }),
+      moreItemFromSection(mods, { id: 'modules' }),
+      related ? moreItemFromSection(related, { id: 'example' }) : null,
+    ], { title: LP.moreTitle, faq: n.faq, faqTitle: LP.faqTitle }), leadBox]));
+  } else {
+    body = head + '\n\n' + sections([pains, plan, mods, related, faq, leadBox].filter(Boolean));
+  }
   const service = { '@context': 'https://schema.org', '@type': 'Service', name: strip(`${n.h1} ${n.h1grad}`), serviceType: n.query, description: n.desc, url: SITE + url, areaServed: 'RU', provider: ORG,
     offers: { ...offerPrice(b), url: SITE + url } };
   add(`dlya-biznesa/${n.slug}.html`, url, layout({ url, active: 'niches', title: n.title, desc: n.desc, jsonld: [c.json, service, faqLd(n.faq)], body }), '0.8');

@@ -25,7 +25,7 @@ module.exports = [
     landingPage: {
       eyebrow: 'Лендинг и сайт-визитка',
       points: (calc) => [
-        `<b>${['12', '24', '36'].map((m) => calc('landing', Number(m)).monthly.toLocaleString('ru-RU').replace(/\s/g, '\u00a0')).join(' / ')}&nbsp;₽/мес</b> при 12 / 24 / 36 мес.`,
+        `<b>от ${calc('landing').monthly.toLocaleString('ru-RU').replace(/\s/g, '\u00a0')}&nbsp;₽/мес</b>`,
         '<b>3–7 дней</b> до первой версии',
         '<b>прототип бесплатно</b> до оплаты и договора',
         '<b>первый и последний месяц</b> на старте',
@@ -57,6 +57,8 @@ module.exports = [
       worksTitle: 'Наши живые проекты',
       worksSub: 'Отдельного лендинга в открытом портфолио пока нет — вот сайты и сервисы, которые мы сделали и которые можно открыть. Подробный разбор — на <a href="/keysy">странице кейсов</a>.',
       faqTitle: 'Вопросы о лендинге под ключ',
+      stepsTitle: 'Три шага до готового лендинга',
+      moreTitle: 'Подробно о лендинге под ключ',
     },
     related: null,
     faq: [
