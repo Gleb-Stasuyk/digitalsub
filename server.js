@@ -40,19 +40,20 @@ const SECURITY_HEADERS = {
   'Content-Security-Policy': cspHeader(),
 };
 
-// CSP: свои файлы + Яндекс Метрика + Google Tag Manager / Analytics. Хеши встроенных скриптов счётчиков пишет site/build.js в lib/csp.json.
+// CSP: свои файлы + Яндекс Метрика + Google Tag Manager / Analytics + Microsoft Clarity. Хеши встроенных скриптов счётчиков пишет site/build.js в lib/csp.json.
 function cspHeader() {
   let hashes = [], styleHashes = [];
   try { const c = JSON.parse(fs.readFileSync(path.join(__dirname, 'lib', 'csp.json'), 'utf8')); hashes = c.scriptHashes || []; styleHashes = c.styleAttrHashes || []; } catch {}
   const ym = 'https://mc.yandex.ru https://mc.yandex.com';
   const g = 'https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com';
+  const cl = 'https://*.clarity.ms';
   return [
     "default-src 'self'",
-    `img-src 'self' data: ${ym} ${g} https://www.google.com https://*.g.doubleclick.net`,
+    `img-src 'self' data: ${ym} ${g} https://www.google.com https://*.g.doubleclick.net ${cl} https://c.bing.com`,
     "style-src 'self'",
     styleHashes.length ? `style-src-attr 'unsafe-hashes' ${styleHashes.map((h) => `'${h}'`).join(' ')}` : '',
-    `script-src 'self' ${hashes.map((h) => `'${h}'`).join(' ')} ${ym} https://yastatic.net ${g}`.replace(/\s+/g, ' '),
-    `connect-src 'self' ${ym} wss://mc.yandex.ru wss://mc.yandex.com ${g} https://www.google.com https://*.g.doubleclick.net`,
+    `script-src 'self' ${hashes.map((h) => `'${h}'`).join(' ')} ${ym} https://yastatic.net ${g} https://www.clarity.ms ${cl}`.replace(/\s+/g, ' '),
+    `connect-src 'self' ${ym} wss://mc.yandex.ru wss://mc.yandex.com ${g} https://www.google.com https://*.g.doubleclick.net ${cl}`,
     `frame-src blob: ${ym} https://www.googletagmanager.com`,
     `child-src blob: ${ym}`,
     "frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.by https://metrica.yandex.com https://metrica.yandex.com.tr https://webvisor.com https://*.webvisor.com",

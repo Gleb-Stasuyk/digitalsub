@@ -509,7 +509,7 @@
   window.addEventListener('hashchange', open); open();
 })();
 
-/* Уведомление о cookie (Яндекс Метрика, Google Analytics): показывается один раз, закрытие запоминается в localStorage.
+/* Уведомление о cookie (Яндекс Метрика, Google Analytics, Microsoft Clarity): показывается один раз, закрытие запоминается в localStorage.
    Плашка фиксирована у нижнего края и не сдвигает контент. */
 (() => {
   const KEY = 'ds_cookie_notice';
@@ -522,10 +522,10 @@
   const a = document.createElement('a'); a.href = '/privacy'; a.textContent = 'политике конфиденциальности';
   // На телефоне — короткий вариант в одну-две строки (полный скрыт через CSS)
   const full = document.createElement('span'); full.className = 'cookie__full';
-  full.append('Сайт использует cookie и аналитику (Яндекс Метрика, Google Analytics). Подробнее — в ', a, '.');
+  full.append('Сайт использует cookie и аналитику (Яндекс Метрика, Google Analytics, Microsoft Clarity — записи сессий и тепловые карты). Подробнее — в ', a, '.');
   const short = document.createElement('span'); short.className = 'cookie__short';
   const a2 = document.createElement('a'); a2.href = '/privacy'; a2.textContent = 'подробнее';
-  short.append('Используем cookie и аналитику (Метрика, GA) — ', a2, '.');
+  short.append('Используем cookie и аналитику (Метрика, GA, Clarity) — ', a2, '.');
   p.append(full, short);
   const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn--sm cookie__ok'; btn.textContent = 'Понятно';
   btn.addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* ignore */ } box.remove(); window.dispatchEvent(new Event('ds-cookie-change')); });

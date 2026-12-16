@@ -15,7 +15,7 @@ const { writeChatPrompt } = require('./chat-prompt');
 const part = (n) => fs.readFileSync(path.join(__dirname, 'partials', n + '.html'), 'utf8').replace(/\s+$/, '');
 const LASTMOD = new Date().toISOString().slice(0, 10);
 // Версия статики по содержимому: /assets/styles.css?v=<хеш> кэшируется браузером надолго (immutable), новый билд меняет адрес
-const ASSET_V = require('node:crypto').createHash('sha256').update(['styles.css', 'main.js', 'legacy-hash.js', 'chat.css', 'chat.js'].map((f) => fs.readFileSync(path.join(PUB, 'assets', f))).join('\n')).digest('hex').slice(0, 10);
+const ASSET_V = require('node:crypto').createHash('sha256').update(['styles.css', 'main.js', 'legacy-hash.js', 'chat.css', 'chat.js', 'clarity.js'].map((f) => fs.readFileSync(path.join(PUB, 'assets', f))).join('\n')).digest('hex').slice(0, 10);
 
 const nb = (n) => new Intl.NumberFormat('ru-RU').format(n).replace(/\s/g, '\u00a0');
 const rub = (n) => `${nb(n)}\u00a0₽`;
@@ -266,6 +266,7 @@ ${body}
   </nav>
 ${FOOTER}
   <script src="/assets/main.js?v=${ASSET_V}" defer></script>
+  <script src="/assets/clarity.js?v=${ASSET_V}" defer></script>
 </body>
 </html>
 `;
