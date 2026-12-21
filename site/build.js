@@ -93,7 +93,7 @@ const svg = (inner) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</sv
 
 /* ---------- Общие блоки ---------- */
 const NAV = [
-  ['/', 'Главная', 'home'], ['/prices', 'Цены', 'prices'], ['/solutions', 'Готовые решения', 'solutions'], ['/buyout', 'Выкуп', 'buyout'], ['/faq', 'Вопросы', 'faq'], ['/blog', 'Блог', 'blog'],
+  ['/', 'Главная', 'home'], ['/services/avtomatizaciya', 'Автоматизация', 'svc-avtomatizaciya'], ['/prices', 'Цены', 'prices'], ['/solutions', 'Готовые решения', 'solutions'], ['/buyout', 'Выкуп', 'buyout'],
 ];
 function header(active) {
   const a = (href, text, key, extra = '') => `<a href="${href}"${key === active ? ' class="is-active" aria-current="page"' : ''}${extra}>${text}</a>`;
@@ -726,7 +726,7 @@ ${priceOverview()}
           <p>Когда сайт начнёт окупаться, выкупите исходный код и права и развивайте его сами. Если сайт стал не нужен — его можно передать другому владельцу или продать через наш каталог.</p>
           <ul class="ticks ticks--lg">
             <li><b>Цена выкупа фиксируется в договоре</b> заранее.</li>
-            <li><b>${Math.round(P.buyout.creditShare * 100)}% оплаченных подписок засчитывается</b> в цену выкупа.</li>
+            <li><b>${Math.round(P.buyout.creditShare * 100)}% оплаченных платежей засчитывается</b> в цену выкупа.</li>
             <li><b>Проект можно переуступить или продать</b>, он не пропадёт.</li>
           </ul>
           <a class="btn btn--ghost btn--lg" href="/buyout">Как работает выкуп</a>
@@ -734,7 +734,7 @@ ${priceOverview()}
         <div class="card buyout__calc">
           <p class="buyout__calc-title">Коротко об условиях</p>
           <div class="calc-row"><span>Базовая цена выкупа</span><b id="b-base">${P.buyout.multiplier} × платёж без скидки</b></div>
-          <div class="calc-row"><span>Зачёт оплаченных подписок</span><b id="b-credit">−${Math.round(P.buyout.creditShare * 100)}% оплаченного</b></div>
+          <div class="calc-row"><span>Зачёт оплаченных платежей</span><b id="b-credit">−${Math.round(P.buyout.creditShare * 100)}% оплаченного</b></div>
           <div class="calc-row"><span>Минимальная цена выкупа</span><b id="b-min">${P.buyout.minMonths} × платёж</b></div>
           <div class="calc-row"><span>Лендинг после 36 месяцев</span><b>около ${rub(l36.buyout)}</b></div>
           <p class="buyout__hint">Подробнее — на странице <a href="/buyout">«Выкуп и переуступка»</a>.</p>
@@ -1046,7 +1046,7 @@ ${svcCard('desktop', (sv) => `Первая версия — ${sv.time}.`)}
     actions: '<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="hero__link" href="/prices">Все цены и калькулятор →</a>' })
     + '\n\n' + lpWrap(sections([`    <section class="section" id="what">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Шесть основ: от лендинга до программы для Windows</h2><p class="section__sub">Цены «от» — при договоре на ${REF.months} месяцев, за основу без модулей. Хостинг, домен, обновления и правки — в платеже.</p></div>
+        <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Сайты, приложения и автоматизация бизнеса</h2><p class="section__sub">Цены «от» — при договоре на ${REF.months} месяцев, за основу без модулей. Хостинг, домен, обновления и правки — в платеже.</p></div>
         ${productCards()}
       </div>
     </section>`, steps3('Три шага до запуска', STEPS3()), moreSection([
@@ -1101,9 +1101,10 @@ for (const s of SERVICES) {
   const buyoutEx = subCalc(b.id).buyout;
   const LP = s.landingPage || null; // расширенная посадочная под рекламу: цены по срокам, состав, этапы
   const isSite = SITE_BASES.has(s.base);
-  const head = pageHead({ crumbsHtml: c.html, badge: isSite ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · под ключ', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
-    points: LP ? LP.points(subCalc) : [fromChip(b), `<b>${s.time}</b> до первой версии`, isSite ? '<b>прототип бесплатно</b> до оплаты и договора' : '<b>первый и последний месяц</b> на старте', '<b>право выкупа</b>'],
-    actions: `<a class="btn btn--lg" href="#lead">${isSite ? 'Получить бесплатный прототип' : 'Обсудить проект'}</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` });
+  const hasProto = isSite || Boolean(LP && LP.proto);
+  const head = pageHead({ crumbsHtml: c.html, badge: hasProto ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · под ключ', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
+    points: LP ? LP.points(subCalc) : [fromChip(b), `<b>${s.time}</b> до первой версии`, hasProto ? '<b>прототип бесплатно</b> до оплаты и договора' : '<b>первый и последний месяц</b> на старте', '<b>право выкупа</b>'],
+    actions: `<a class="btn btn--lg" href="#lead">${hasProto ? 'Получить бесплатный прототип' : 'Обсудить проект'}</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` });
   const inc = `    <section class="section" id="included">
       <div class="container">
         <div class="section__head"><p class="eyebrow">Что входит</p><h2>${LP ? LP.incTitle : `${s.name}: что вы получаете`}</h2></div>
@@ -1146,11 +1147,20 @@ ${s.modules.map((id) => { const m = modById(id); return `          <div class="c
     : worksSection(SERVICES.flatMap((x) => (x.examples || []).map((ex) => ({ ex, service: x }))), { id: 'works', title: LP.worksTitle, sub: LP.worksSub, compact: true });
   const faq = faqBlock(s.faq, { id: 'faq', title: LP ? LP.faqTitle : `Вопросы: ${s.short.toLowerCase()}` });
   const lpSecs = LP ? landingPageSections(s, b, LP) : [];
-  const leadBox = LP || isSite
+  const solutionsSec = LP && LP.solutions ? `    <section class="section" id="resheniya">
+      <div class="container">
+        <div class="section__head"><p class="eyebrow">Решения</p><h2>${LP.solutionsTitle}</h2><p class="section__sub">${LP.solutionsSub}</p></div>
+        <div class="grid grid--3">
+${LP.solutions.map(([t, x]) => `          <div class="card"><h3>${t}</h3><p>${x}</p></div>`).join('\n')}
+        </div>
+      </div>
+    </section>` : null;
+  const leadBox = LP || hasProto
     ? lead({ product: s.product, title: 'Получите бесплатный прототип', text: `Расскажите о задаче — ответим в течение рабочего дня и подготовим прототип до оплаты и договора. В заявке уже выбрано: «${s.short}».` })
     : lead({ product: s.product, title: 'Обсудим ваш проект', text: `Расскажите о задаче — ответим в течение рабочего дня, предложим решение и зафиксируем цену. В заявке уже выбрано: «${s.short}».` });
   const body = LP
-    ? head + '\n\n' + lpWrap(sections([inc, lpSecs[0], steps3(LP.stepsTitle, STEPS3(s.time)), moreSection([
+    ? head + '\n\n' + lpWrap(sections([solutionsSec || inc, lpSecs[0], steps3(LP.stepsTitle, STEPS3(s.time)), moreSection([
+        solutionsSec ? moreItemFromSection(inc, { id: 'included' }) : null,
         ['Как устроен бесплатный прототип', protoBlock(), 'prototip'],
         moreItemFromSection(whomSec, { id: 'komu' }),
         moreItemFromSection(termsSec, { id: 'sroki' }),
