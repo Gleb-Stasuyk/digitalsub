@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Четыре способа заработать: подписка, выкуп, переуступка, продажа через каталог" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Четыре способа заработать: помесячная оплата, выкуп, переуступка, продажа через каталог" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
 <rect width="1200" height="660" rx="24" fill="#f6f7f9"/>
 <text x="60" y="80" font-size="34" font-weight="700" fill="#1a2233" text-anchor="start">Четыре способа заработать на своём продукте</text>
 <rect x="60" y="120" width="520" height="230" rx="16" fill="#ffffff" stroke="#d6dae2" stroke-width="2"/>
 <circle cx="120" cy="182" r="26" fill="#5b4ae8"/>
 <text x="120" y="191" font-size="26" font-weight="700" fill="#f6f7f9" text-anchor="middle">1</text>
-<text x="164" y="192" font-size="30" font-weight="700" fill="#1a2233" text-anchor="start">Подписка</text>
+<text x="164" y="192" font-size="30" font-weight="700" fill="#1a2233" text-anchor="start">Помесячно</text>
 <text x="100" y="270" font-size="24" font-weight="400" fill="#566075" text-anchor="start">Запускаете продукт без</text>
 <text x="100" y="306" font-size="24" font-weight="400" fill="#566075" text-anchor="start">оплаты разработки</text>
 <rect x="620" y="120" width="520" height="230" rx="16" fill="#ffffff" stroke="#d6dae2" stroke-width="2"/>

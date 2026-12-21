@@ -86,8 +86,8 @@ const modPrice = (m) => `${m.once ? '' : '+'}${m.from ? 'от ' : ''}${rub(m.pri
 const minPrice = Math.min(...P.bases.map((b) => basePrice(b)));
 const disc = P.terms.filter((t) => t.discount);
 const pct = (v) => Math.round(v * 100) + '%';
-// «при подписке на 24 месяца скидка 10%, на 36 месяцев — 20%»
-const discText = disc.map((t, i) => (i === 0 ? `при подписке на ${t.months} месяц${t.months % 10 >= 2 && t.months % 10 <= 4 ? 'а' : 'ев'} скидка ${pct(t.discount)}` : `на ${t.months} месяц${t.months % 10 >= 2 && t.months % 10 <= 4 ? 'а' : 'ев'} — ${pct(t.discount)}`)).join(', ');
+// «при договоре на 24 месяца скидка 10%, на 36 месяцев — 20%»
+const discText = disc.map((t, i) => (i === 0 ? `при договоре на ${t.months} месяц${t.months % 10 >= 2 && t.months % 10 <= 4 ? 'а' : 'ев'} скидка ${pct(t.discount)}` : `на ${t.months} месяц${t.months % 10 >= 2 && t.months % 10 <= 4 ? 'а' : 'ев'} — ${pct(t.discount)}`)).join(', ');
 const ld = (o) => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`;
 const svg = (inner) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 
@@ -123,7 +123,7 @@ const FOOTER = `  <footer class="footer">
     <div class="container footer__inner">
       <div>
         <a class="logo" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Digital<b>Sub</b></span></a>
-        <p class="footer__tag">Сайты и приложения по подписке с правом выкупа.</p>
+        <p class="footer__tag">Сайты и приложения под ключ с помесячной оплатой и правом выкупа.</p>
       </div>
       <nav class="footer__nav" aria-label="Услуги">
         <p class="footer__title">Услуги</p>
@@ -359,8 +359,8 @@ ${cards}
 function projectButtons(p) {
   const btn = (cls, mode, text, line, label) => `<button class="btn${cls} btn--block project__btn" type="button" data-project-action="${mode}" data-id="${p.id}" data-name="${esc(p.name)}" data-line="${esc(line)}" data-label="${esc(label)}">${text}</button>`;
   return p.kind === 'service'
-    ? btn('', 'order', 'Заказать', 'Хочу заказать', 'Заказ') + '\n' + btn(' btn--ghost', 'sub', 'Хочу с обслуживанием по подписке', 'Хочу с обслуживанием по подписке', 'Заказ с обслуживанием по подписке')
-    : btn('', 'buy', 'Купить проект целиком', `Хочу купить проект целиком (исходный код${p.host ? ' и домен' : ''})`, 'Покупка проекта') + '\n' + btn(' btn--ghost', 'copy', 'Хочу такой же по подписке', 'Хочу такой же продукт под свой бренд по подписке', 'Копия проекта по подписке');
+    ? btn('', 'order', 'Заказать', 'Хочу заказать', 'Заказ') + '\n' + btn(' btn--ghost', 'sub', 'Хочу с помесячным обслуживанием', 'Хочу с помесячным обслуживанием', 'Заказ с помесячным обслуживанием')
+    : btn('', 'buy', 'Купить проект целиком', `Хочу купить проект целиком (исходный код${p.host ? ' и домен' : ''})`, 'Покупка проекта') + '\n' + btn(' btn--ghost', 'copy', 'Хочу такой же помесячно', 'Хочу такой же продукт под свой бренд с помесячной оплатой', 'Копия проекта с помесячной оплатой');
 }
 function projectCard(p) {
   const url = `/solutions/${p.slug}`;
@@ -390,7 +390,7 @@ function promoizeEntry(o) {
   return out;
 }
 
-/* ---------- Расчёты подписки (та же логика, что в калькуляторе main.js) ---------- */
+/* ---------- Расчёты помесячной оплаты (та же логика, что в калькуляторе main.js) ---------- */
 const rnd = (n) => Math.round(n / (P.roundTo || 1)) * (P.roundTo || 1);
 // Цены основ в pricing.json — для срока P.priceTerm (36 мес.); «без скидки» — цена при 12 мес. Модули — фиксированная цена, скидка за срок на них не действует.
 const REF = P.terms.find((x) => x.months === P.priceTerm) || P.terms[0];
@@ -448,7 +448,7 @@ function termTable(baseId, { modIds = [], caption = '' } = {}) {
   return `        <div class="table-wrap">
           <table class="compare price-terms">
             ${caption ? `<caption>${caption}</caption>` : ''}
-            <thead><tr><th scope="col">Срок подписки</th><th scope="col" class="compare__us">Платёж в месяц</th><th scope="col">На старте: первый и последний месяц</th></tr></thead>
+            <thead><tr><th scope="col">Срок договора</th><th scope="col" class="compare__us">Платёж в месяц</th><th scope="col">На старте: первый и последний месяц</th></tr></thead>
             <tbody>
 ${rows}
             </tbody>
@@ -524,21 +524,21 @@ ${items.map(([t, x], i) => `          <li class="card step"><span class="step__n
 }
 const STEPS3 = (time = '3–7 дней') => [
   ['Бесплатный прототип', 'Оставляете заявку — показываем структуру и вид будущего сайта до оплаты и договора. Не подошёл — ничего не платите.'],
-  ['Договор и старт', 'Фиксируем тариф, срок и цену выкупа в договоре. Оплачиваются первый и последний месяц подписки, минимальный срок — 12 месяцев.'],
+  ['Договор и старт', 'Фиксируем тариф, срок и цену выкупа в договоре. Оплачиваются первый и последний месяц, минимальный срок — 12 месяцев.'],
   [`Запуск за ${time}`, 'Собираем первую версию, вносим правки и запускаем на вашем домене. Дальше — хостинг, обновления и правки в рамках тарифа.'],
 ];
 const lpWrap = (h) => `    <div class="lp">\n${h}\n    </div>`;
 // 3 шага для приложений: бесплатного прототипа нет, работу начинаем после договора и оплаты
 const APP_STEPS = (time) => [
   ['Обсуждаем задачу', 'Оставляете заявку — уточняем, что должно уметь приложение, и предлагаем состав первой версии и тариф.'],
-  ['Договор и старт', 'Фиксируем тариф, срок и цену выкупа в договоре. Оплачиваются первый и последний месяц подписки, минимальный срок — 12 месяцев.'],
+  ['Договор и старт', 'Фиксируем тариф, срок и цену выкупа в договоре. Оплачиваются первый и последний месяц, минимальный срок — 12 месяцев.'],
   [`Первая версия — ${time}`, 'Собираем первую версию, вносим правки и запускаем. Дальше — сервер, обновления и правки в рамках тарифа.'],
 ];
-// Ссылки на статьи о цене, подписке и опыте через свой проект (для /faq, главной и /prices)
+// Ссылки на статьи о цене, условиях оплаты и опыте через свой проект (для /faq, главной и /prices)
 const BLOG_LINKS = [
   ['/blog/skolko-stoit-sajt-2026', 'Сколько стоит сайт в 2026 году', 'Ориентиры цен на лендинг, корпоративный сайт и магазин и расходы после запуска.'],
-  ['/blog/sajt-po-podpiske-ili-razovaya-oplata', 'Сайт по подписке или разовая оплата', 'Сравнение моделей по стоимости владения: когда выгоднее подписка, а когда — разовый платёж.'],
-  ['/blog/kak-stat-biznes-analitikom-cherez-svoj-proekt', 'Как стать бизнес-аналитиком через свой проект', 'Как набрать практику аналитика на своём сайте или приложении по подписке.'],
+  ['/blog/sajt-po-podpiske-ili-razovaya-oplata', 'Ежемесячный платёж или разовая оплата: что выгоднее', 'Сравнение моделей по стоимости владения: когда выгоднее помесячная оплата, а когда — разовый платёж.'],
+  ['/blog/kak-stat-biznes-analitikom-cherez-svoj-proekt', 'Как стать бизнес-аналитиком через свой проект', 'Как набрать практику аналитика на своём сайте или приложении без крупного бюджета на старте.'],
 ];
 const blogLinksList = () => `<ul class="post-list">${BLOG_LINKS.map(([h, t, d]) => `<li><a href="${h}">${t}</a><p>${d}</p></li>`).join('')}</ul>`;
 const BLOG_LINKS_SEC = (title) => `    <section class="section" id="stati">
@@ -549,7 +549,7 @@ const BLOG_LINKS_SEC = (title) => `    <section class="section" id="stati">
     </section>`;
 // Короткие абзацы под H1 для телефона (полный абзац остаётся в HTML и на десктопе)
 const LEAD_SHORT = {
-  '/services': 'Сайты, магазины и приложения по подписке. Для сайтов — бесплатный прототип.',
+  '/services': 'Сайты, магазины и приложения под ключ с помесячной оплатой. Для сайтов — бесплатный прототип.',
   '/prices': 'Цена в месяц: разработка, хостинг, домен и правки включены.',
   '/prototip': 'Покажем прототип сайта до оплаты и договора. Не подойдёт — ничего не платите.',
   '/services/website': 'Сайт компании на 5 страниц. Бесплатный прототип, оплата — помесячно.',
@@ -627,10 +627,10 @@ const add = (file, url, html, prio, freq = 'monthly') => pages.push({ file, url,
         <div class="section__head">
           <p class="eyebrow">Цены</p>
           <h2>Сколько стоит сделать сайт под ключ</h2>
-          <p class="section__sub">Цена — это ежемесячный платёж за готовый работающий сайт. В него уже входят разработка, хостинг, SSL, домен стоимостью до 200&nbsp;₽ в год, резервные копии, обновления и нефункциональные правки. Цены «от» — за основу без дополнительных модулей.</p>
+          <p class="section__sub">Цена — это ежемесячный платёж за готовый работающий сайт. В него уже входят разработка, хостинг, SSL, домен стоимостью до 200&nbsp;₽ в год, резервные копии, обновления и нефункциональные правки. По сути это сайт в лизинг: фиксированный платёж в месяц без крупного аванса, а после срока сайт можно выкупить. Цены «от» — за основу без дополнительных модулей.</p>
         </div>
 ${priceOverview()}
-        <p class="note">Цены «от» — при подписке на ${REF.months} месяцев, за основу без модулей. На старте оплачиваются первый и последний месяц, минимальный срок — 12 месяцев.</p>
+        <p class="note">Цены «от» — при договоре на ${REF.months} месяцев, за основу без модулей. На старте оплачиваются первый и последний месяц, минимальный срок — 12 месяцев.</p>
         ${protoCta('<a class="btn btn--ghost btn--lg" href="/prices#calc">Открыть калькулятор</a>')}
       </div>
     </section>`;
@@ -642,9 +642,9 @@ ${priceOverview()}
           <div class="card"><h3>От чего зависит цена</h3><ul class="ticks">
             <li>Тип сайта: лендинг, сайт на 5 страниц, магазин или приложение</li>
             <li>Модули: онлайн-запись ${modPrice(modById('booking'))}, админка ${modPrice(modById('cms'))}, уведомления в Telegram ${modPrice(modById('tgleads'))}</li>
-            <li>Срок подписки: ${discText} — скидка действует на основу</li>
+            <li>Срок договора: ${discText} — скидка действует на основу</li>
           </ul></div>
-          <div class="card"><h3>Что оплачивается на старте</h3><p>Первый и последний месяц подписки. Для лендинга это ${rub(l36.start)} при подписке на 36 месяцев и ${rub(l12.start)} при 12 месяцах. Дальше — ежемесячно, минимальный срок — 12 месяцев. Прототип делаем до оплаты.</p></div>
+          <div class="card"><h3>Что оплачивается на старте</h3><p>Первый и последний месяц. Для лендинга это ${rub(l36.start)} при договоре на 36 месяцев и ${rub(l12.start)} при 12 месяцах. Дальше — ежемесячно, минимальный срок — 12 месяцев. Прототип делаем до оплаты.</p></div>
           <div class="card"><h3>Что оплачивается отдельно</h3><p>Новые функции сверх тарифа — пакетом часов или по оценке, которую называем заранее. Рекламный бюджет в Яндекс Директе или VK — напрямую площадке. Тексты для блога и продвижение в поиске — модулями, если они нужны.</p></div>
         </div>
       </div>
@@ -681,12 +681,12 @@ ${priceOverview()}
       <div class="container">
         <div class="section__head">
           <p class="eyebrow">Сравнение</p>
-          <h2>Подписка или разовая разработка сайта</h2>
-          <p class="section__sub">Оба способа нормальные — они подходят под разные задачи. Цена разовой разработки сильно зависит от подрядчика, поэтому сравниваем по сути, без выдуманных сумм. Подробный разбор с расчётами — в статье <a href="/blog/sajt-po-podpiske-ili-razovaya-oplata">«Сайт по подписке или разовая оплата»</a>.</p>
+          <h2>Ежемесячный платёж или разовая разработка сайта</h2>
+          <p class="section__sub">Оба способа нормальные — они подходят под разные задачи. Цена разовой разработки сильно зависит от подрядчика, поэтому сравниваем по сути, без выдуманных сумм. Подробный разбор с расчётами — в статье <a href="/blog/sajt-po-podpiske-ili-razovaya-oplata">«Ежемесячный платёж или разовая оплата: что выгоднее»</a>.</p>
         </div>
         <div class="table-wrap">
           <table class="compare">
-            <thead><tr><th scope="col"></th><th scope="col">Разовая разработка</th><th scope="col" class="compare__us">Подписка DigitalSub</th></tr></thead>
+            <thead><tr><th scope="col"></th><th scope="col">Разовая разработка</th><th scope="col" class="compare__us">DigitalSub (под ключ, помесячно)</th></tr></thead>
             <tbody>
               <tr><th scope="row">Как платите за разработку</th><td>Всю сумму проекта, часто с предоплатой до начала работ</td><td class="compare__us">Отдельного счёта нет: разработка входит в ежемесячный платёж</td></tr>
               <tr><th scope="row">Что видите до оплаты</th><td>Зависит от подрядчика</td><td class="compare__us">Бесплатный прототип сайта до оплаты и договора</td></tr>
@@ -710,7 +710,7 @@ ${priceOverview()}
       <div class="container">
         <div class="section__head"><p class="eyebrow">Доверие</p><h2>С кем вы работаете</h2></div>
         <div class="grid grid--4">
-          <div class="card"><h3>Официально</h3><p>Исполнитель — самозанятый, ИНН 781450861386. Закрывающие документы — за каждый месяц подписки. <a href="/rekvizity">Реквизиты</a></p></div>
+          <div class="card"><h3>Официально</h3><p>Исполнитель — самозанятый, ИНН 781450861386. Закрывающие документы — за каждый месяц. <a href="/rekvizity">Реквизиты</a></p></div>
           <div class="card"><h3>По договору</h3><p>Тариф, срок и цена выкупа фиксируются в договоре до первой оплаты. Подписание — кодом из SMS, юрлицам — через ЭДО.</p></div>
           <div class="card"><h3>Сначала прототип</h3><p>Вы видите, как будет выглядеть сайт, до оплаты и договора. Не подошёл — ничего не платите. <a href="/prototip">Как это устроено</a></p></div>
           <div class="card"><h3>Живые проекты</h3><p>Наши работы открываются по ссылкам: <a href="https://aliasgame.pro" target="_blank" rel="noopener">aliasgame.pro</a>, <a href="https://simpleab.ru" target="_blank" rel="noopener">simpleab.ru</a>, <a href="https://l2start.ru" target="_blank" rel="noopener">l2start.ru</a>. <a href="/keysy">Кейсы</a></p></div>
@@ -743,8 +743,8 @@ ${priceOverview()}
     </section>`;
 
   const homeFaq = [
-    ['Сколько стоит сделать сайт под ключ?', `Лендинг — от ${rub(l36.monthly)} в месяц при подписке на 36 месяцев, ${rub(l24.monthly)} при 24 месяцах и ${rub(l12.monthly)} при 12. Многостраничный сайт — от ${fromP('site')}/мес, интернет-магазин — ${dual(() => `от ${fromP('shop')}/мес${promoOf(shopB) ? ` по акции до ${untilRu(promoOf(shopB).until)}` : ''}`)}. Точную сумму с нужными функциями покажет <a href="/prices#calc">калькулятор</a>.`],
-    ['Что нужно оплатить на старте?', `Первый и последний месяц подписки — для лендинга при 36 месяцах это ${rub(l36.start)}. Бесплатен только прототип: его делаем до оплаты и договора. Минимальный срок подписки — 12 месяцев.`],
+    ['Сколько стоит сделать сайт под ключ?', `Лендинг — от ${rub(l36.monthly)} в месяц при договоре на 36 месяцев, ${rub(l24.monthly)} при 24 месяцах и ${rub(l12.monthly)} при 12. Многостраничный сайт — от ${fromP('site')}/мес, интернет-магазин — ${dual(() => `от ${fromP('shop')}/мес${promoOf(shopB) ? ` по акции до ${untilRu(promoOf(shopB).until)}` : ''}`)}. Точную сумму с нужными функциями покажет <a href="/prices#calc">калькулятор</a>.`],
+    ['Что нужно оплатить на старте?', `Первый и последний месяц — для лендинга при 36 месяцах это ${rub(l36.start)}. Бесплатен только прототип: его делаем до оплаты и договора. Минимальный срок договора — 12 месяцев.`],
     ['Почему нет отдельной оплаты за разработку?', 'Разработка распределена по ежемесячным платежам вместе с хостингом, доменом, обновлениями и правками. Поэтому на старте не нужна крупная сумма, а сайт после запуска не остаётся без обслуживания.'],
     ['Сколько времени занимает создание сайта?', 'Прототип показываем до договора. После согласования первая версия лендинга, сайта или магазина — за 3–7 дней. Веб-приложение — 3–7 дней, Android и программы для Windows — до 30 дней.'],
     ['Что будет, если прототип не понравится?', 'Ничего: прототип ни к чему не обязывает. Вы ничего не платите и договор не подписываете. Если нужно — поправим прототип по вашим замечаниям.'],
@@ -760,7 +760,7 @@ ${priceOverview()}
     moreItemFromSection(trust, { id: 'doverie' }),
     moreItemFromSection(bo, { id: 'buyout-teaser' }),
     moreItemFromSection(part('remote'), { id: 'remote' }),
-    ['Статьи о цене и подписке', blogLinksList(), 'stati'],
+    ['Статьи о ценах и условиях', blogLinksList(), 'stati'],
   ], { title: 'Подробно о сайте под ключ', faq: homeFaq, faqTitle: 'Вопросы о цене и запуске сайта' });
   const body = hero + '\n\n' + lpWrap(sections([turnkey, prices, steps3('Три шага до работающего сайта', STEPS3()), more, lead({ title: 'Получите бесплатный прототип', text: 'Расскажите, какой сайт нужен — ответим в течение рабочего дня, уточним детали и подготовим прототип. Это бесплатно и ни к чему не обязывает.' })]));
   add('index.html', '/', layout({
@@ -793,7 +793,7 @@ ${priceOverview()}
     // карточка магазина: цена и бейдж акции — из pricing.json на дату сборки (после окончания акции — обычная цена)
     .replace(/<article class="card plan plan--sale">\s*<span class="plan__badge plan__badge--sale">Акция<\/span>\s*(<h3>Интернет-магазин<\/h3><p class="plan__desc">[^<]*<\/p>)\s*<p class="plan__price" data-base-price="shop"[\s\S]*?<\/p>/,
       (_, h) => `<article class="card plan${promoOf(shopB) ? ' plan--sale' : ''}">\n            ${h}\n            ${priceHtml(shopB)}`)
-    .replace(subRe, `<p class="section__sub">Цены — при подписке на ${REF.months} месяцев, за основу без модулей. Как считается итог — ниже, в разделе «Подробнее».</p>`)
+    .replace(subRe, `<p class="section__sub">Цены — при договоре на ${REF.months} месяцев, за основу без модулей. Как считается итог — ниже, в разделе «Подробнее».</p>`)
     .replace(/\s*<aside class="proto" role="note">[\s\S]*?<\/aside>/, '')
     .replace(notesRe, starNote);
   const nichesSec = `    <section class="section" id="niches">
@@ -801,27 +801,27 @@ ${priceOverview()}
         <div class="section__head">
           <p class="eyebrow">Цены по отраслям</p>
           <h2>Сколько стоит решение для вашей сферы</h2>
-          <p class="section__sub">Готовые сценарии с примерным расчётом подписки и выкупа. Подробно о ценах на рынке — в статьях <a href="/blog/skolko-stoit-sajt-2026">«Сколько стоит сайт в 2026 году»</a> и <a href="/blog/sajt-po-podpiske-ili-razovaya-oplata">«Сайт по подписке или разовая оплата»</a>.</p>
+          <p class="section__sub">Готовые сценарии с примерным расчётом ежемесячного платежа и выкупа. Подробно о ценах на рынке — в статьях <a href="/blog/skolko-stoit-sajt-2026">«Сколько стоит сайт в 2026 году»</a> и <a href="/blog/sajt-po-podpiske-ili-razovaya-oplata">«Ежемесячный платёж или разовая оплата: что выгоднее»</a>.</p>
         </div>
         <ul class="niche-links">${NICHES_LIST.map((n) => `<li><a href="/dlya-biznesa/${n.slug}">${n.h1} ${n.h1grad}</a></li>`).join('')}</ul>
       </div>
     </section>`;
-  const body = pageHead({ crumbsHtml: c.html, badge: protoBadge('proto-page-badge'), eyebrow: 'Цены', h1: 'Цены на сайты и приложения <span class="grad">по подписке</span>',
-    lead: `Ежемесячная подписка от ${rub(minPrice)}: разработка, хостинг, домен, обновления и поддержка включены. Выберите основу, добавьте модули и узнайте точную цену в калькуляторе.`,
+  const body = pageHead({ crumbsHtml: c.html, badge: protoBadge('proto-page-badge'), eyebrow: 'Цены', h1: 'Цены на сайты и приложения под ключ',
+    lead: `Фиксированный ежемесячный платёж от ${rub(minPrice)}: разработка, хостинг, домен, обновления и поддержка включены. Выберите основу, добавьте модули и узнайте точную цену в калькуляторе.`,
     leadShort: LEAD_SHORT['/prices'],
     points: [fromChip(baseById('landing')), '<b>первый и последний месяц</b> на старте', '<b>минимум 12 месяцев</b>'],
     actions: '<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="btn btn--ghost btn--lg" href="#calc">Открыть калькулятор</a>' })
     + '\n\n' + lpWrap(sections([pricing, part('calc'), steps3('Три шага до запуска', STEPS3()), moreSection([
-      ['Как считается цена', `<p>${pricingSub}</p>${editsNote}`, 'kak-schitaetsya'],
+      ['Как считается цена', `<p>${pricingSub}</p><p>По сути это сайт в лизинг: фиксированный платёж в месяц без крупного аванса, а после срока сайт можно выкупить.</p>${editsNote}`, 'kak-schitaetsya'],
       ['Бесплатный прототип — для сайтов', protoBlock(), 'prototip'],
       moreItemFromSection(nichesSec, { id: 'niches' }),
       moreItemFromSection(part('remote'), { id: 'remote' }),
-      ['Статьи о цене и подписке', blogLinksList(), 'stati'],
+      ['Статьи о ценах и условиях', blogLinksList(), 'stati'],
     ], { title: 'Подробно о ценах' }), lead({ title: 'Получите бесплатный прототип', text: 'Отправьте расчёт из калькулятора или опишите задачу — ответим в течение рабочего дня, уточним детали и зафиксируем цену в договоре. Для сайтов подготовим прототип до оплаты.' })]));
   const offers = { '@context': 'https://schema.org', '@type': 'OfferCatalog', name: 'Тарифы DigitalSub', url: SITE + '/prices', itemListElement: SERVICES.map((s) => { const b = baseById(s.base); return { ...offerPrice(b), name: b.name, url: `${SITE}/services/${s.slug}` }; }) };
   add('prices.html', '/prices', layout({ url: '/prices', active: 'prices',
-    title: 'Цены на сайт по подписке и калькулятор | DigitalSub',
-    desc: `Сколько стоит сайт по подписке: лендинг от ${rub(basePrice(baseById('landing')))}/мес, магазин от ${rub(basePrice(baseById('shop')))}/мес. Калькулятор, без разовой оплаты разработки, право выкупа.`.replace(/\u00a0/g, ' '),
+    title: 'Цены на сайты и приложения под ключ и калькулятор | DigitalSub',
+    desc: `Сколько стоит сайт под ключ с помесячной оплатой: лендинг от ${rub(basePrice(baseById('landing')))}/мес, магазин от ${rub(basePrice(baseById('shop')))}/мес. Калькулятор, без разовой оплаты разработки, право выкупа.`.replace(/\u00a0/g, ' '),
     head: '  <link rel="preload" href="/assets/pricing.json" as="fetch" crossorigin>\n',
     jsonld: [c.json, offers], body }), '0.9', 'weekly');
 }
@@ -841,7 +841,7 @@ ${projects.map(projectCard).join('\n')}
         <div class="buyout__text">
           <p class="eyebrow">Продать свой проект</p>
           <h2>Разместим ваш проект в каталоге</h2>
-          <p>Если продукт, сделанный по подписке, стал не нужен или вы хотите на нём заработать, выставим его на продажу в этом разделе, покажем покупателям и проведём передачу. Если покупатель уже есть, переоформим проект на него.</p>
+          <p>Если продукт, сделанный по договору с помесячной оплатой, стал не нужен или вы хотите на нём заработать, выставим его на продажу в этом разделе, покажем покупателям и проведём передачу. Если покупатель уже есть, переоформим проект на него.</p>
           <a class="btn btn--lg" href="/buyout#transfer">Условия продажи и переуступки</a>
         </div>
         <div class="card buyout__calc">
@@ -854,12 +854,12 @@ ${projects.map(projectCard).join('\n')}
       </div>
     </section>`;
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Готовые решения', h1: 'Готовые сайты и приложения: <span class="grad">купить или повторить</span>',
-    lead: 'Каждый проект можно купить целиком — с исходным кодом и доменом — или заказать такой же под свой бренд по подписке: на готовой основе это быстрее и дешевле, чем с нуля.' })
+    lead: 'Каждый проект можно купить целиком — с исходным кодом и доменом — или заказать такой же под свой бренд с помесячной оплатой: на готовой основе это быстрее и дешевле, чем с нуля.' })
     + '\n\n' + sections([list, sell, lead({ product: 'Готовое решение', title: 'Интересует проект?', text: 'Нажмите кнопку в карточке — проект добавится в заявку. Ответим в течение рабочего дня.' })]);
   const items = projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/solutions/${p.slug}`, name: p.name }));
   add('solutions.html', '/solutions', layout({ url: '/solutions', active: 'solutions',
     title: 'Готовые сайты и приложения на продажу | DigitalSub',
-    desc: 'Готовые проекты: VPN от 30 000 ₽, SimpleAB, Alias и L2Start. Можно купить целиком или заказать такой же продукт по подписке.',
+    desc: 'Готовые проекты: VPN от 30 000 ₽, SimpleAB, Alias и L2Start. Можно купить целиком или заказать такой же продукт с помесячной оплатой.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Готовые решения DigitalSub', itemListElement: items }], body }), '0.8');
 }
 
@@ -874,8 +874,8 @@ for (const p of projects) {
           ${p.images.length > 1 ? `<div class="gallery__thumbs" role="group" aria-label="Скриншоты">${p.images.map(([f, alt], i) => `<button class="gallery__thumb" type="button" data-src="${imgSrc(f)}" data-alt="${esc(p.name + ': ' + alt)}" aria-label="${esc(alt)}"${i === 0 ? ' aria-current="true"' : ''}><img src="${imgSrc(f)}" alt="" ${p.portrait ? 'width="108" height="234"' : 'width="160" height="100"'} loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
         </div>`;
   const included = p.included || (svc
-    ? ['Развёртывание и настройка сервера на вашем VPS', 'Подключение ваших устройств и инструкции', 'Передача всех доступов', 'Обслуживание — по подписке, если нужно']
-    : [`Исходный код${p.host ? ` и домен ${p.host}` : ''}`, 'Доступы к проекту и инструкции', 'Помощь с переносом на ваш сервер', 'Или копия под ваш бренд по подписке']);
+    ? ['Развёртывание и настройка сервера на вашем VPS', 'Подключение ваших устройств и инструкции', 'Передача всех доступов', 'Обслуживание — с помесячной оплатой, если нужно']
+    : [`Исходный код${p.host ? ` и домен ${p.host}` : ''}`, 'Доступы к проекту и инструкции', 'Помощь с переносом на ваш сервер', 'Или копия под ваш бренд с помесячной оплатой']);
   const top = `    <section class="page-head product-page">
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="container page-head__inner">
@@ -913,7 +913,7 @@ for (const p of projects) {
         <aside class="card product-side">
           ${p.stack ? `<p class="product-side__title">Технологии</p><p>${p.stack}</p>` : ''}
           <p class="product-side__title">${svc ? 'Как заказать' : 'Купить или повторить'}</p>
-          <p>${svc ? 'Нажмите «Заказать» — уточним задачу, количество устройств и пользователей и назовём стоимость.' : 'Проект можно купить целиком или заказать такой же продукт под ваш бренд по подписке — на готовой основе это быстрее и дешевле, чем с нуля.'}</p>
+          <p>${svc ? 'Нажмите «Заказать» — уточним задачу, количество устройств и пользователей и назовём стоимость.' : 'Проект можно купить целиком или заказать такой же продукт под ваш бренд с помесячной оплатой — на готовой основе это быстрее и дешевле, чем с нуля.'}</p>
           <p class="product-side__title">Другие решения</p>
           <ul class="product-side__list">${others.map((o) => `<li><a href="/solutions/${o.slug}">${o.name}</a> <span>${o.niche}</span></li>`).join('')}</ul>
           <a class="btn btn--ghost btn--block" href="/solutions">Все готовые решения</a>
@@ -939,12 +939,12 @@ for (const p of projects) {
   const buyout = part('buyout');
   const compare = part('compare');
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Выкуп и переуступка', h1: 'Выкуп, переуступка <span class="grad">и продажа проекта</span>',
-    lead: 'Продукт по подписке можно выкупить в собственность с зачётом оплаченных месяцев, передать другому владельцу или продать через наш каталог. Все условия фиксируются в договоре заранее.',
+    lead: 'Продукт с помесячной оплатой можно выкупить в собственность с зачётом оплаченных месяцев, передать другому владельцу или продать через наш каталог. Все условия фиксируются в договоре заранее.',
     actions: '<a class="btn btn--lg" href="/prices#calc">Посчитать выкуп</a><a class="btn btn--ghost btn--lg" href="#lead">Задать вопрос</a>' })
     + '\n\n' + sections([buyout, compare, lead()]);
   add('buyout.html', '/buyout', layout({ url: '/buyout', active: 'buyout',
-    title: 'Выкуп сайта по подписке и переуступка | DigitalSub',
-    desc: 'Как выкупить сайт или приложение по подписке: 12 платежей минус 30% оплаченного, минимум 3 платежа. Переуступка от 30 000 ₽, продажа через каталог — 10%.',
+    title: 'Выкуп сайта и переуступка проекта | DigitalSub',
+    desc: 'Как выкупить сайт или приложение с помесячной оплатой: 12 платежей минус 30% оплаченного, минимум 3 платежа. Переуступка от 30 000 ₽, продажа через каталог — 10%.',
     jsonld: [c.json], body }), '0.8');
 }
 
@@ -953,12 +953,12 @@ for (const p of projects) {
   const c = crumbs([['/faq', 'Вопросы']]);
   const faq = part('faq');
   const items = faqItems(faq);
-  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Вопросы', h1: 'Вопросы <span class="grad">о подписке</span>',
-    lead: 'Как устроена подписка, сроки, что входит в тариф, выкуп, домен, правки и продвижение. Не нашли ответ — спросите в заявке внизу страницы.' })
+  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Вопросы', h1: 'Частые вопросы',
+    lead: 'Как устроена помесячная оплата, сроки, что входит в тариф, выкуп, домен, правки и продвижение. Не нашли ответ — спросите в заявке внизу страницы.' })
     + '\n\n' + sections([dropHead(faq), BLOG_LINKS_SEC('Статьи по теме'), lead({ title: 'Остались вопросы?' })]);
   add('faq.html', '/faq', layout({ url: '/faq', active: 'faq',
-    title: 'Вопросы о сайте по подписке | DigitalSub',
-    desc: 'Как устроена подписка на сайт или приложение: сроки, состав тарифа, выкуп, домен, правки и готовые решения. Не нашли ответ — напишите в заявке.',
+    title: 'Частые вопросы о разработке сайтов | DigitalSub',
+    desc: 'Как устроена разработка сайта под ключ с помесячной оплатой: сроки, состав тарифа, выкуп, домен, правки и готовые решения. Не нашли ответ — напишите в заявке.',
     jsonld: [c.json, faqLd(items)], body }), '0.7');
 }
 
@@ -988,12 +988,12 @@ ${svcCard('desktop', (sv) => `Первая версия — ${sv.time}.`)}
     </section>`;
   const paid = `    <section class="section" id="paid">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Что платно и когда</p><h2>После прототипа — подписка, не разовый счёт за разработку</h2></div>
+        <div class="section__head"><p class="eyebrow">Что платно и когда</p><h2>После прототипа — ежемесячный платёж, не крупный разовый счёт</h2></div>
         <ol class="steps">
           <li class="card step"><span class="step__num">01</span><h3>Прототип — бесплатно</h3><p>До оплаты и договора. Если не продолжаете, платить ничего не нужно.</p></li>
-          <li class="card step"><span class="step__num">02</span><h3>Договор и старт</h3><p>Если решаете заказать сайт, подписываем договор. На старте оплачиваются первый и последний месяц подписки.</p></li>
+          <li class="card step"><span class="step__num">02</span><h3>Договор и старт</h3><p>Если решаете заказать сайт, подписываем договор. На старте оплачиваются первый и последний месяц.</p></li>
           <li class="card step"><span class="step__num">03</span><h3>Запуск за 3–7 дней</h3><p>Первая версия сайта или магазина выходит за 3–7 дней после согласования и старта работ.</p></li>
-          <li class="card step"><span class="step__num">04</span><h3>Помесячно</h3><p>Дальше — ежемесячный платёж. Минимальный срок подписки — 12 месяцев. Цены «от ${rub(basePrice(baseById('landing')))}/мес» указаны при сроке ${REF.months} месяцев и относятся к лендингу, не к магазину.</p></li>
+          <li class="card step"><span class="step__num">04</span><h3>Помесячно</h3><p>Дальше — ежемесячный платёж. Минимальный срок договора — 12 месяцев. Цены «от ${rub(basePrice(baseById('landing')))}/мес» указаны при сроке ${REF.months} месяцев и относятся к лендингу, не к магазину.</p></li>
           <li class="card step"><span class="step__num">05</span><h3>Выкуп или прекращение</h3><p>Позже можно <a href="/buyout">выкупить</a> продукт со скидкой за оплаченные месяцы или прекратить работу. Условия расторжения фиксируются в договоре до начала работ и до оплаты.</p></li>
         </ol>
         <p class="section__sub stack-28">Точную сумму посчитайте в <a href="/prices#calc">калькуляторе</a> или оставьте заявку — ответим в течение рабочего дня.</p>
@@ -1010,7 +1010,7 @@ ${svcCard('desktop', (sv) => `Первая версия — ${sv.time}.`)}
   })
     + '\n\n' + lpWrap(sections([`    <section class="section" id="what">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Что вы получаете</p><h2>Что входит в бесплатный прототип</h2><p class="section__sub">Прототип нужен, чтобы увидеть вид и состав будущего сайта до любых платежей. Мы не обещаем бесплатный готовый сайт и не берём оплату «за разработку» отдельно: разработка входит в подписку, если вы решите продолжить.</p></div>
+        <div class="section__head"><p class="eyebrow">Что вы получаете</p><h2>Что входит в бесплатный прототип</h2><p class="section__sub">Прототип нужен, чтобы увидеть вид и состав будущего сайта до любых платежей. Мы не обещаем бесплатный готовый сайт и не берём оплату «за разработку» отдельно: разработка входит в ежемесячный платёж, если вы решите продолжить.</p></div>
         <ul class="ticks ticks--lg">
           <li>Показываем, как будет выглядеть лендинг, сайт или магазин, и согласовываем вид и состав.</li>
           <li>Готовим прототип <b>до оплаты и до подписания договора</b> — это ни к чему не обязывает.</li>
@@ -1046,16 +1046,16 @@ ${svcCard('desktop', (sv) => `Первая версия — ${sv.time}.`)}
     actions: '<a class="btn btn--lg" href="#lead">Получить бесплатный прототип</a><a class="hero__link" href="/prices">Все цены и калькулятор →</a>' })
     + '\n\n' + lpWrap(sections([`    <section class="section" id="what">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Шесть основ: от лендинга до программы для Windows</h2><p class="section__sub">Цены «от» — при подписке на ${REF.months} месяцев, за основу без модулей. Хостинг, домен, обновления и правки — в платеже.</p></div>
+        <div class="section__head"><p class="eyebrow">Что можно заказать</p><h2>Шесть основ: от лендинга до программы для Windows</h2><p class="section__sub">Цены «от» — при договоре на ${REF.months} месяцев, за основу без модулей. Хостинг, домен, обновления и правки — в платеже.</p></div>
         ${productCards()}
       </div>
     </section>`, steps3('Три шага до запуска', STEPS3()), moreSection([
-      ['Цены по срокам подписки', priceOverview(), 'ceny'],
+      ['Цены по срокам договора', priceOverview(), 'ceny'],
       ['Приложения: веб, Android и Windows', appsNote, 'prilozheniya'],
       moreItemFromSection(worksSection(SERVICES.flatMap((s) => (s.examples || []).map((ex) => ({ ex, service: s }))), { id: 'works', title: 'Сайты и приложения, которые уже работают', sub: 'Откройте живой проект или страницу услуги.', compact: true }), { id: 'works' }),
       moreItemFromSection(nichesSec, { id: 'niches' }),
       moreItemFromSection(part('how'), { id: 'how' }),
-      ['Статьи о цене и подписке', blogLinksList(), 'stati'],
+      ['Статьи о ценах и условиях', blogLinksList(), 'stati'],
     ], { title: 'Подробно об услугах' }), lead({ title: 'Получите бесплатный прототип', text: 'Расскажите, что нужно, — ответим в течение рабочего дня. Для лендинга, сайта или магазина подготовим прототип до оплаты и договора.' })]));
   add('services.html', '/services', layout({ url: '/services', active: 'services',
     title: 'Заказать сайт или магазин: услуги DigitalSub',
@@ -1068,7 +1068,7 @@ function landingPageSections(s, b, LP) {
       <div class="container">
         <div class="section__head"><p class="eyebrow">Цена</p><h2>${LP.priceTitle}</h2><p class="section__sub">${LP.priceSub}</p></div>
 ${termTable(b.id)}
-        <p class="note">Цена — за основу без дополнительных модулей. Скидка за срок действует только на основу, модули стоят одинаково при любом сроке. Минимальный срок подписки — 12 месяцев, срок отсчитывается с запуска первой версии.</p>
+        <p class="note">Цена — за основу без дополнительных модулей. Скидка за срок действует только на основу, модули стоят одинаково при любом сроке. Минимальный срок договора — 12 месяцев, срок отсчитывается с запуска первой версии.</p>
         ${protoCta(`<a class="btn btn--ghost btn--lg" href="/prices?base=${b.id}#calc">Посчитать с модулями</a>`)}
       </div>
     </section>`;
@@ -1101,15 +1101,15 @@ for (const s of SERVICES) {
   const buyoutEx = subCalc(b.id).buyout;
   const LP = s.landingPage || null; // расширенная посадочная под рекламу: цены по срокам, состав, этапы
   const isSite = SITE_BASES.has(s.base);
-  const head = pageHead({ crumbsHtml: c.html, badge: isSite ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · по подписке', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
+  const head = pageHead({ crumbsHtml: c.html, badge: isSite ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : s.short + ' · под ключ', h1: `${s.h1} <span class="grad">${s.h1grad}</span>`, lead: s.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
     points: LP ? LP.points(subCalc) : [fromChip(b), `<b>${s.time}</b> до первой версии`, isSite ? '<b>прототип бесплатно</b> до оплаты и договора' : '<b>первый и последний месяц</b> на старте', '<b>право выкупа</b>'],
     actions: `<a class="btn btn--lg" href="#lead">${isSite ? 'Получить бесплатный прототип' : 'Обсудить проект'}</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` });
   const inc = `    <section class="section" id="included">
       <div class="container">
         <div class="section__head"><p class="eyebrow">Что входит</p><h2>${LP ? LP.incTitle : `${s.name}: что вы получаете`}</h2></div>
-        <div class="card"><h3>В подписке</h3><ul class="ticks ticks--cols">${s.included.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+        <div class="card"><h3>Что входит в платёж</h3><ul class="ticks ticks--cols">${s.included.map((x) => `<li>${x}</li>`).join('')}</ul></div>
         ${s.included.some((x) => x.includes('*')) ? domainNote() : ''}
-        ${s.related ? `<p class="note"><b>Готовое решение:</b> <a href="${solutionHref(s.related.id)}">${s.related.name}</a> — ${s.related.text} Его можно купить целиком или заказать такой же по подписке.</p>` : ''}
+        ${s.related ? `<p class="note"><b>Готовое решение:</b> <a href="${solutionHref(s.related.id)}">${s.related.name}</a> — ${s.related.text} Его можно купить целиком или заказать такой же с помесячной оплатой.</p>` : ''}
       </div>
     </section>`;
   const whomSec = `    <section class="section" id="komu">
@@ -1124,9 +1124,9 @@ for (const s of SERVICES) {
         <div class="section__head"><h2>Сроки, оплата и выкуп</h2></div>
           <div class="card"><ul class="ticks">
             <li>Первая версия — ${s.time}</li>
-            <li>${dual(() => `от ${promoOf(b) ? `<s class="price-was">${rub(b.price)}</s> ` : ''}${rub(basePrice(b))}/мес при подписке на ${REF.months} месяцев${promoOf(b) ? ` (по акции до ${untilRu(promoOf(b).until)})` : ''}`)}</li>
+            <li>${dual(() => `от ${promoOf(b) ? `<s class="price-was">${rub(b.price)}</s> ` : ''}${rub(basePrice(b))}/мес при договоре на ${REF.months} месяцев${promoOf(b) ? ` (по акции до ${untilRu(promoOf(b).until)})` : ''}`)}</li>
             <li>Минимальный срок 12 месяцев, ${discText}</li>
-            <li>На старте — первый и последний месяц подписки</li>
+            <li>На старте — первый и последний месяц</li>
             <li>${dual(() => `Выкуп: ${P.buyout.multiplier} платежей без скидки минус ${Math.round(P.buyout.creditShare * 100)}% оплаченного; после ${REF.months} месяцев на базовом тарифе — около ${rub(subCalc(b.id).buyout)}`)}</li>
           </ul></div>
       </div>
@@ -1162,9 +1162,9 @@ ${s.modules.map((id) => { const m = modById(id); return `          <div class="c
       ], { title: LP.moreTitle, faq: s.faq, faqTitle: LP.faqTitle }), leadBox]))
     : head + '\n\n' + lpWrap(sections([inc, `    <section class="section" id="cena">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Цены</p><h2>Сколько стоит: ${s.short.toLowerCase()}</h2><p class="section__sub">Платёж зависит от срока подписки. Скидка за срок — только на основу; модули подключаются отдельно и увеличивают платёж.</p></div>
+        <div class="section__head"><p class="eyebrow">Цены</p><h2>Сколько стоит: ${s.short.toLowerCase()}</h2><p class="section__sub">Платёж зависит от срока договора. Скидка за срок — только на основу; модули подключаются отдельно и увеличивают платёж.</p></div>
 ${dual(() => termTable(b.id))}
-        <p class="note">На старте оплачиваются первый и последний месяц, минимальный срок подписки — 12 месяцев. Хостинг, обновления и ${editsWord(b.edits)} — в платеже.</p>
+        <p class="note">На старте оплачиваются первый и последний месяц, минимальный срок договора — 12 месяцев. Хостинг, обновления и ${editsWord(b.edits)} — в платеже.</p>
         <div class="teaser__actions"><a class="btn btn--lg" href="#lead">${isSite ? 'Получить бесплатный прототип' : 'Обсудить проект'}</a><a class="btn btn--ghost btn--lg" href="/prices?base=${b.id}#calc">Рассчитать с модулями</a></div>
       </div>
     </section>`, steps3(isSite ? 'Три шага до запуска' : 'Три шага до первой версии', isSite ? STEPS3(s.time) : APP_STEPS(s.time)), moreSection([
@@ -1192,7 +1192,7 @@ ${NICHES.map((n) => { const b = baseById(n.base); return `          <article cla
           </article>`; }).join('\n')}
         </div>`;
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Для бизнеса', h1: 'Сайты и приложения <span class="grad">для вашей отрасли</span>',
-    lead: 'Готовые наборы функций для типовых задач: онлайн-запись для салонов, услуги и врачи для клиник, портфолио и замер для ремонта, меню и доставка для кафе. Всё — по подписке, без оплаты разработки и с правом выкупа.' })
+    lead: 'Готовые наборы функций для типовых задач: онлайн-запись для салонов, услуги и врачи для клиник, портфолио и замер для ремонта, меню и доставка для кафе. Всё — под ключ с помесячной оплатой, без крупного аванса и с правом выкупа.' })
     + '\n\n' + sections([`    <section class="section" id="niches">
       <div class="container">
         ${cards}
@@ -1200,8 +1200,8 @@ ${NICHES.map((n) => { const b = baseById(n.base); return `          <article cla
       </div>
     </section>`, lead()]);
   add('dlya-biznesa.html', '/dlya-biznesa', layout({ url: '/dlya-biznesa', active: 'niches',
-    title: 'Сайты для бизнеса по отраслям по подписке | DigitalSub',
-    desc: 'Сайт для салона, клиники, ремонта, кафе или магазина по подписке: без разовой оплаты разработки, хостинг в платеже, право выкупа.',
+    title: 'Сайты для бизнеса по отраслям под ключ | DigitalSub',
+    desc: 'Сайт для салона, клиники, ремонта, кафе или магазина под ключ с помесячной оплатой: без крупного аванса, хостинг в платеже, право выкупа.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Решения DigitalSub по отраслям', itemListElement: NICHES.map((n, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/dlya-biznesa/${n.slug}`, name: n.h1 + ' ' + n.h1grad })) }], body }), '0.8');
 }
 
@@ -1236,7 +1236,7 @@ ${rows}
             </tbody>
           </table>
         </div>
-        <p class="note">${LP.packagesNote} На старте оплачиваются первый и последний месяц, минимальный срок подписки — 12 месяцев.</p>
+        <p class="note">${LP.packagesNote} На старте оплачиваются первый и последний месяц, минимальный срок договора — 12 месяцев.</p>
         ${protoCta(`<a class="btn btn--ghost btn--lg" href="/prices?base=${n.base}#calc">Посчитать свой набор</a>`)}
       </div>
     </section>`;
@@ -1266,7 +1266,7 @@ for (const n of NICHES) {
   const time = svc ? svc.time : '3–7 дней';
   const fromB = baseById(n.fromBase || n.base); // с какой основы считаем «от N ₽/мес» на первом экране
   const ctaText = isSite ? 'Получить бесплатный прототип' : 'Обсудить проект';
-  const head = pageHead({ crumbsHtml: c.html, badge: isSite ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : `${n.short} · по подписке`, h1: `${n.h1} <span class="grad">${n.h1grad}</span>`, lead: n.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
+  const head = pageHead({ crumbsHtml: c.html, badge: isSite ? protoBadge('proto-page-badge') : '', eyebrow: LP ? LP.eyebrow : `${n.short} · под ключ`, h1: `${n.h1} <span class="grad">${n.h1grad}</span>`, lead: n.lead, leadShort: LP ? LP.leadShort : LEAD_SHORT[url],
     points: LP ? LP.points : [fromChip(fromB), `<b>${time}</b> до первой версии`, isSite ? '<b>прототип бесплатно</b> до оплаты и договора' : '<b>первый и последний месяц</b> на старте', '<b>право выкупа</b>'],
     actions: `<a class="btn btn--lg" href="#lead">${ctaText}</a><a class="hero__link" href="/prices?base=${b.id}#calc">Рассчитать стоимость →</a>` });
   const pains = `    <section class="section" id="tasks">
@@ -1285,7 +1285,7 @@ ${n.pains.map(([t, x]) => `          <div class="card"><h3>${t}</h3><p>${x}</p><
           <div class="card"><h3>Что сделаем</h3><ul class="ticks">${n.solution.map((x) => `<li>${x}</li>`).join('')}</ul></div>
           <div class="card"><h3>Какой тариф подходит</h3><p>${n.planText}</p><p><a href="/services/${svc ? svc.slug : ''}">Подробнее о тарифе «${svc ? svc.short : b.name}» →</a></p></div>
           <div class="card"><h3>Оплата и выкуп</h3><ul class="ticks">
-            <li>Хостинг, база данных, SSL, выделенный IP, резервные копии и ${editsWord(b.edits)} — в подписке</li>
+            <li>Хостинг, база данных, SSL, выделенный IP, резервные копии и ${editsWord(b.edits)} — в платеже</li>
             <li>${DOMAIN_STAR}, оформляется на вас</li>
             <li>На старте — ${rub(sc.start)}: первый и последний месяц</li>
             <li>Минимальный срок 12 месяцев, ${discText}</li>
@@ -1307,7 +1307,7 @@ ${n.modules.map((id) => { const m = modById(id); return `          <div class="c
   const rel = n.related ? projects.find((p) => p.id === n.related) : null;
   const related = rel ? `    <section class="section" id="example">
       <div class="container">
-        <div class="section__head"><p class="eyebrow">Пример</p><h2>Готовое решение, на основе которого можно начать</h2><p class="section__sub">Его можно купить целиком или заказать такой же под ваш бренд по подписке — на готовой основе это быстрее, чем с нуля.</p></div>
+        <div class="section__head"><p class="eyebrow">Пример</p><h2>Готовое решение, на основе которого можно начать</h2><p class="section__sub">Его можно купить целиком или заказать такой же под ваш бренд с помесячной оплатой — на готовой основе это быстрее, чем с нуля.</p></div>
         <div class="grid grid--3 projects">
 ${projectCard(rel)}
         </div>
@@ -1349,7 +1349,7 @@ ${projectCard(rel)}
       <div class="container">
         <div class="section__head"><p class="eyebrow">Цены</p><h2>Сколько стоит: ${n.short.toLowerCase()}</h2><p class="section__sub">Цены основ без модулей. Модули (запись, оплата, интеграции и другие) подключаются отдельно и увеличивают ежемесячный платёж — список ниже, в подробностях.</p></div>
 ${basesTable(priceIds, { label: 'Основа' })}
-        <p class="note">На старте оплачиваются первый и последний месяц, минимальный срок подписки — 12 месяцев. При 24 месяцах — скидка ${pct((P.terms.find((t) => t.months === 24) || {}).discount || 0)} на основу.</p>
+        <p class="note">На старте оплачиваются первый и последний месяц, минимальный срок договора — 12 месяцев. При 24 месяцах — скидка ${pct((P.terms.find((t) => t.months === 24) || {}).discount || 0)} на основу.</p>
         <div class="teaser__actions"><a class="btn btn--lg" href="#lead">${ctaText}</a><a class="btn btn--ghost btn--lg" href="/prices?base=${n.base}#calc">Посчитать с модулями</a></div>
       </div>
     </section>`;
@@ -1358,7 +1358,7 @@ ${basesTable(priceIds, { label: 'Основа' })}
         <div class="section__head"><h2>Оплата, выкуп и прототип</h2></div>
         ${isSite ? protoBlock() : ''}
         <div class="card"><ul class="ticks">
-            <li>Хостинг, база данных, SSL, выделенный IP, резервные копии и ${editsWord(b.edits)} — в подписке</li>
+            <li>Хостинг, база данных, SSL, выделенный IP, резервные копии и ${editsWord(b.edits)} — в платеже</li>
             <li>${DOMAIN_STAR}, оформляется на вас</li>
             <li>${dual(() => `На старте — ${rub(subCalc(n.base).start)}: первый и последний месяц`)}</li>
             <li>Минимальный срок 12 месяцев, ${discText}</li>
@@ -1403,16 +1403,16 @@ function blogSubst(html) {
 const BLOG_DIR = path.join(__dirname, 'blog');
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const ruDate = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${dd} ${MONTHS[m - 1]} ${y}`; };
-// Иллюстрация для статьи о выкупе: цена выкупа лендинга по месяцам при подписке на 36 месяцев (считается из pricing.json)
+// Иллюстрация для статьи о выкупе: цена выкупа лендинга по месяцам при договоре на 36 месяцев (считается из pricing.json)
 {
   const id = 'landing', L = toFull(basePrice(baseById(id))), mon = subCalc(id, 36).monthly;
   const pts = [0, 6, 12, 18, 24, 30, 36].map((n) => [n, rnd(Math.max(P.buyout.multiplier * L - P.buyout.creditShare * mon * n, P.buyout.minMonths * L))]);
   const max = pts[0][1], W = 1200, H = 640, x0 = 90, base = 540, bw = 110, gap = (W - 2 * x0 - pts.length * bw) / (pts.length - 1);
   const txt = (x, y, t, size, fill, w = 400, a = 'middle') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${a}">${t}</text>`;
   const bars = pts.map(([n, v], i) => { const x = x0 + i * (bw + gap), h = Math.round((v / max) * 360); return `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="12" fill="#5b4ae8" opacity="${1 - i * 0.08}"/>` + txt(x + bw / 2, base - h - 14, nb(v).replace(/\u00a0/g, ' ') + ' ₽', 20, '#1a2233', 700) + txt(x + bw / 2, base + 34, n ? `${n} мес.` : 'старт', 20, '#566075'); }).join('\n');
-  const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Цена выкупа лендинга по месяцам подписки на 36 месяцев" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
+  const svgOut = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Цена выкупа лендинга по месяцам договора на 36 месяцев" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
 <rect width="${W}" height="${H}" rx="24" fill="#f6f7f9"/>
-${txt(60, 76, 'Цена выкупа лендинга при подписке на 36 месяцев', 32, '#1a2233', 700, 'start')}
+${txt(60, 76, 'Цена выкупа лендинга при договоре на 36 месяцев', 32, '#1a2233', 700, 'start')}
 ${txt(60, 112, `Без учёта аванса за последний месяц. Минимум — ${P.buyout.minMonths} платежа без скидки (${nb(P.buyout.minMonths * L).replace(/\u00a0/g, ' ')} ₽)`, 20, '#566075', 400, 'start')}
 <line x1="60" y1="${base}" x2="${W - 60}" y2="${base}" stroke="#d6dae2" stroke-width="2"/>
 ${bars}
@@ -1426,7 +1426,7 @@ ${bars}
 // в конце — кнопка бесплатного прототипа. Абзацы <p data-dual> с акционными ценами собираются в двух вариантах (см. dual()).
 const BLOG_COLLAPSE = {
   'kak-stat-biznes-analitikom-cherez-svoj-proekt': ['Какую работу аналитика вы реально делаете', 'Какие артефакты собрать в портфолио', 'Как честно описать это в резюме и на собеседовании', 'Частые вопросы'],
-  'sajt-po-podpiske-ili-razovaya-oplata': ['Считаем не смету, а стоимость владения', 'А если это интернет-магазин', 'Три распространённых заблуждения', 'Что проверить в договоре подписки', 'Как это устроено у DigitalSub'],
+  'sajt-po-podpiske-ili-razovaya-oplata': ['Считаем не смету, а стоимость владения', 'А если это интернет-магазин', 'Три распространённых заблуждения', 'Что проверить в договоре', 'Как это устроено у DigitalSub'],
   'skolko-stoit-sajt-2026': ['Почему у «сайта» нет одной цены', 'Ориентиры цен: что говорят рейтинг и сами подрядчики', 'Расходы после запуска, о которых забывают', 'Как не переплатить: чек-лист перед заказом'],
 };
 const BLOG_CTA = new Set(Object.keys(BLOG_COLLAPSE));
@@ -1498,7 +1498,7 @@ ${CASES.map(caseHtml).join('\n')}
     </section>`;
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Кейсы', h1: 'Кейсы: <span class="grad">что мы сделали</span>',
     lead: 'Игровой проект с собственным сервером и лаунчером, веб-сервис для аналитиков, интернет-магазин и мобильная игра. Задача, решение, стек и результат по каждому проекту.' })
-    + '\n\n' + sections([list, lead({ title: 'Нужен похожий проект?', text: 'Расскажите о задаче — ответим в течение рабочего дня и предложим формат: подписка с правом выкупа или покупка готового решения.' })]);
+    + '\n\n' + sections([list, lead({ title: 'Нужен похожий проект?', text: 'Расскажите о задаче — ответим в течение рабочего дня и предложим формат: разработка под ключ с помесячной оплатой или покупка готового решения.' })]);
   add('keysy.html', '/keysy', layout({ url: '/keysy', active: 'cases', title: 'Кейсы: Alias, SimpleAB, L2Start и ARM Game | DigitalSub',
     desc: 'Реальные проекты DigitalSub: сайт и игра Alias, калькулятор SimpleAB, магазин ARM Game, сервер и лаунчер L2Start. Задача, стек и результат.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Кейсы DigitalSub', itemListElement: CASES.map((k, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/keysy#${k.id}`, name: k.name })) }], body }), '0.7');
@@ -1509,8 +1509,8 @@ for (const a of posts) {
   const url = `/blog/${a.slug}`;
   const c = crumbs([['/blog', 'Блог'], [url, a.h1]]);
   const RELATED = {
-    'sajt-po-podpiske-ili-razovaya-oplata': [['/buyout', 'Выкуп и переуступка проекта', 'Как считается цена выкупа и что происходит с проектом после окончания подписки.'], ['/dlya-biznesa/internet-magazin-v-rassrochku', 'Интернет-магазин без оплаты разработки', 'Магазин по подписке: что входит, сколько стоит и как выкупить.']],
-    'skolko-stoit-sajt-2026': [['/prices', 'Цены и калькулятор', 'Тарифы DigitalSub и расчёт стоимости вашего проекта с выкупом.'], ['/dlya-biznesa/salon-krasoty', 'Сайт для салона красоты с онлайн-записью', 'Отраслевой пример: состав сайта, цена подписки и сроки запуска.']],
+    'sajt-po-podpiske-ili-razovaya-oplata': [['/buyout', 'Выкуп и переуступка проекта', 'Как считается цена выкупа и что происходит с проектом после окончания договора.'], ['/dlya-biznesa/internet-magazin-v-rassrochku', 'Интернет-магазин без оплаты разработки', 'Магазин с помесячной оплатой: что входит, сколько стоит и как выкупить.']],
+    'skolko-stoit-sajt-2026': [['/prices', 'Цены и калькулятор', 'Тарифы DigitalSub и расчёт стоимости вашего проекта с выкупом.'], ['/dlya-biznesa/salon-krasoty', 'Сайт для салона красоты с онлайн-записью', 'Отраслевой пример: состав сайта, ежемесячный платёж и сроки запуска.']],
   };
   const others = [...posts.filter((x) => x !== a).map((o) => [`/blog/${o.slug}`, o.h1, o.desc]), ...(RELATED[a.slug] || [['/prices', 'Цены и калькулятор', 'Тарифы и расчёт стоимости проекта.'], ['/dlya-biznesa', 'Решения по отраслям', 'Готовые сценарии для вашей сферы.']])].slice(0, 3);
   const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Блог', h1: a.h1, lead: a.lead })
@@ -1537,7 +1537,7 @@ ${a.html.split('\n').map((l) => '        ' + l).join('\n')}
 // Блог: список статей
 {
   const c = crumbs([['/blog', 'Блог']]);
-  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Блог', h1: 'Блог DigitalSub', lead: 'Разбираем, сколько стоят сайты и приложения, как выбрать формат и подрядчика и как устроена разработка по подписке. Без воды и выдуманных кейсов.' })
+  const body = pageHead({ crumbsHtml: c.html, eyebrow: 'Блог', h1: 'Блог DigitalSub', lead: 'Разбираем, сколько стоят сайты и приложения, как выбрать формат и подрядчика и как устроена разработка под ключ с помесячной оплатой. Без воды и выдуманных кейсов.' })
     + `\n\n    <section class="section">
       <div class="container">
         <div class="grid grid--2 posts">
@@ -1551,7 +1551,7 @@ ${posts.map((a) => `          <article class="card feature post-card">
         </div>
       </div>
     </section>`;
-  add('blog.html', '/blog', layout({ url: '/blog', active: 'blog', title: 'Блог: сайт по подписке, цены и выбор подрядчика', desc: 'Статьи о стоимости сайта, разработке по подписке с правом выкупа и о том, как выбрать подрядчика для малого бизнеса.',
+  add('blog.html', '/blog', layout({ url: '/blog', active: 'blog', title: 'Блог: цены на сайты, разработка под ключ и выбор подрядчика', desc: 'Статьи о стоимости сайта, разработке под ключ с помесячной оплатой и правом выкупа и о том, как выбрать подрядчика для малого бизнеса.',
     jsonld: [c.json, { '@context': 'https://schema.org', '@type': 'Blog', name: 'Блог DigitalSub', url: SITE + '/blog', inLanguage: 'ru', publisher: ORG,
       blogPost: posts.map((a) => ({ '@type': 'BlogPosting', headline: a.h1, url: `${SITE}/blog/${a.slug}`, datePublished: a.date, ...(a.cover ? { image: SITE + a.cover.og } : {}) })) }], body }), '0.7', 'weekly');
 }

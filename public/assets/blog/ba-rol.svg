@@ -22,5 +22,5 @@
 <circle cx="672" cy="334" r="10" fill="#3d4a63"/>
 <text x="696" y="342" font-size="22" font-weight="400" fill="#566075" text-anchor="start">Запуск на вашем домене или в магазине</text>
 <circle cx="672" cy="394" r="10" fill="#3d4a63"/>
-<text x="696" y="402" font-size="22" font-weight="400" fill="#566075" text-anchor="start">Правки в рамках часов подписки</text>
+<text x="696" y="402" font-size="22" font-weight="400" fill="#566075" text-anchor="start">Правки в рамках тарифа</text>
 </svg>

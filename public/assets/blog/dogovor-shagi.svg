@@ -30,7 +30,7 @@
 <text x="476" y="441" font-size="24" font-weight="700" fill="#f6f7f9" text-anchor="middle">5</text>
 <text x="454" y="504" font-size="26" font-weight="700" fill="#1a2233" text-anchor="start">Запуск</text>
 <text x="454" y="540" font-size="19" font-weight="400" fill="#566075" text-anchor="start">отсюда считается</text>
-<text x="454" y="566" font-size="19" font-weight="400" fill="#566075" text-anchor="start">срок подписки</text>
+<text x="454" y="566" font-size="19" font-weight="400" fill="#566075" text-anchor="start">срок договора</text>
 <rect x="800" y="380" width="340" height="210" rx="16" fill="#ffffff" stroke="#d6dae2" stroke-width="2"/>
 <circle cx="846" cy="432" r="24" fill="#1a2233"/>
 <text x="846" y="441" font-size="24" font-weight="700" fill="#f6f7f9" text-anchor="middle">6</text>
